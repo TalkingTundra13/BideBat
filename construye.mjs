@@ -14,7 +14,7 @@ fs.writeFileSync('public/app.js', s);
 let h = lee('src/mapa/index.html').replace('<title>CTSS</title>', '<title>BideBat</title>').replace(/<link rel="icon"[^>]*>/, '').replace(/<link rel="apple-touch-icon"[^>]*>/, '').replace(/\s*<script defer src="\.\/app\.js"><\/script>/, '');
 h = h.replace('</head>', `<meta name="description" content="Bicis, buses, topos y aviones de San Sebastián en directo, en un mapa 3D. App no oficial.">
 <link rel="manifest" href="/manifest.webmanifest"><link rel="icon" type="image/png" sizes="192x192" href="/icono-192.png"><link rel="apple-touch-icon" href="/icono-180.png">
-<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="BideBat"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="BideBat"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="stylesheet" href="/web.css"><script defer src="/web.js"></script><script defer src="/app.js"></script><script defer src="/aviones.js"></script></head>`)
   .replace('Tiempo: Open-Meteo. App no oficial.', 'Tiempo: Open-Meteo · Aviones: <a href="https://adsb.lol" rel="noopener" target="_blank">adsb.lol</a> (ODbL) y adsbdb. App no oficial.');
 fs.writeFileSync('public/index.html', h);

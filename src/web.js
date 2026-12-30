@@ -82,3 +82,14 @@ if (movil && !instalada) addEventListener('DOMContentLoaded', () => {
 
 // la pantalla de carga se borra en cuanto termina de desvanecerse
 addEventListener('DOMContentLoaded', () => { const l = document.getElementById('load'); if (!l) return; const o = new MutationObserver(() => { if (l.classList.contains('ok')) { o.disconnect(); setTimeout(() => l.remove(), 700); } }); o.observe(l, { attributes: true, attributeFilter: ['class'] }); });
+
+// iPhone instalada con la hora encima del mapa: a veces la ventana se queda corta por abajo, justo lo que mide esa
+// franja. Si pasa, se alarga todo hasta el alto real de la pantalla (también lo que el mapa cree que mide).
+if (ios && navigator.standalone === true) {
+  const h = document.documentElement; h.classList.add('ios-app');
+  const ajusta = () => {
+    const v = h.clientHeight, d = matchMedia('(orientation:portrait)').matches ? screen.height - v : 0, falta = d > 0 && d < 100 ? d : 0;
+    h.style.setProperty('--falta', falta + 'px'); Object.defineProperty(window, 'innerHeight', { configurable: true, get: () => h.clientHeight + falta });
+  };
+  ajusta(); addEventListener('resize', ajusta); addEventListener('orientationchange', () => setTimeout(() => dispatchEvent(new Event('resize')), 300));
+}
