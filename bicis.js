@@ -2,7 +2,7 @@
 // La sesión viaja en una cookie HttpOnly: ni la página ni el repositorio ven la clave del servicio o el token.
 const AGENTE = 'bikes/5.50.0.2984 Mozilla/5.0 (Linux; Android 17; SM-S928B Build/CP2A.260605.016; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/159.0.8154.107 Mobile Safari/537.36';
 const LIBERA = '/ube/mobile/v2/member/unlock-bike';
-const SES = '__Host-bb', DISP = '__Host-bbd', cab = { 'Cache-Control': 'no-store', 'Content-Type': 'application/json; charset=utf-8', 'X-Content-Type-Options': 'nosniff' };
+const MES = 2592000, SES = '__Host-bb', DISP = '__Host-bbd', cab = { 'Cache-Control': 'no-store', 'Content-Type': 'application/json; charset=utf-8', 'X-Content-Type-Options': 'nosniff' };
 const di = (o, status = 200, cookies = []) => { const h = new Headers(cab); for (const c of cookies) h.append('Set-Cookie', c); return new Response(JSON.stringify(o), { status, headers: h }); };
 const mal = (t, status = 400, cookies) => di({ error: t }, status, cookies);
 const galleta = (n, v, s) => `${n}=${encodeURIComponent(v)}; Path=/; Max-Age=${s}; HttpOnly; Secure; SameSite=Strict`;
@@ -11,7 +11,9 @@ const huella = async s => new Uint8Array(await crypto.subtle.digest('SHA-256', n
 export const activo = env => !!env.BICIS_KEY;
 
 export async function bicis(pide, env, ruta) {
-  if (ruta === 'estado' && pide.method === 'GET') return di({ activo: activo(env), dentro: activo(env) && !!lee(pide, SES) });
+  if (ruta === 'estado' && pide.method === 'GET') { // la app lo pide al abrirse: cada visita vuelve a contar los 30 días desde cero
+    const t = activo(env) && lee(pide, SES), q = lee(pide, DISP); return di({ activo: activo(env), dentro: !!t }, 200, t ? [galleta(SES, t, MES), ...(q ? [galleta(DISP, q, 31536000)] : [])] : []);
+  }
   if (!activo(env)) return mal('El desbloqueo no está activado en este servidor.', 404);
   if (pide.method !== 'POST' || pide.headers.get('Origin') !== new URL(pide.url).origin || !(pide.headers.get('Content-Type') || '').startsWith('application/json')) return mal('No permitido', 403);
   if (+(pide.headers.get('Content-Length') || 0) > 4000) return mal('Demasiado largo', 413);
@@ -26,7 +28,7 @@ export async function bicis(pide, env, ruta) {
       const clave = typeof d.clave === 'string' ? d.clave.slice(0, 200) : ''; if (!s('correo') || !clave) return mal('Faltan el correo o la contraseña.');
       const b = btoa(String.fromCharCode(...new TextEncoder().encode(`${s('correo')}:${clave}`))), r = await llama('/ube/mobile/v1/authenticate', { extra: { Authorization: 'Basic ' + b } });
       if (!r.ok) return mal(r.n === 401 ? 'Correo o contraseña incorrectos.' : `El servicio ha respondido con el error ${r.n}.`, r.n === 401 ? 401 : 502);
-      const t = r.j?.token || r.j?.data?.token || r.h.get('x-auth-token'); return t ? di({ dentro: true }, 200, [...nuevas, galleta(SES, t, 2592000)]) : mal('El servicio no ha abierto la sesión.', 502);
+      const t = r.j?.token || r.j?.data?.token || r.h.get('x-auth-token'); return t ? di({ dentro: true }, 200, [...nuevas, galleta(SES, t, MES)]) : mal('El servicio no ha abierto la sesión.', 502);
     }
     if (ruta === 'sale') return di({ dentro: false }, 200, [galleta(SES, '', 0)]);
     if (!token) return mal('Entra primero con tu cuenta.', 401);

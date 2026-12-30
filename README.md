@@ -28,7 +28,7 @@ Sin él, la app funciona igual, pero sin cuenta ni desbloqueo. **Nunca lo escrib
 
 Con el secreto puesto, **cualquiera** que abra la web puede entrar con su cuenta: su contraseña pasa por tu Worker (no se guarda) y sus peticiones usan esa clave, que el servicio podría bloquear.
 
-La sesión se guarda en una cookie que la página no puede leer. Cada desbloqueo pide confirmación y nunca se repite solo, porque empieza un alquiler de pago.
+La sesión se guarda en una cookie que la página no puede leer. Dura 30 días desde la última vez que se abre la app, salvo que el servicio la caduque antes. Cada desbloqueo pide confirmación y nunca se repite solo, porque empieza un alquiler de pago.
 
 ## Lo que una web no puede hacer
 
