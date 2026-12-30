@@ -79,3 +79,6 @@ if (movil && !instalada) addEventListener('DOMContentLoaded', () => {
   d.onclick = async e => { const a = e.target.closest('[data-i]')?.dataset.i; if (a === 'si' && ofrece) { const o = ofrece; ofrece = null; o.prompt(); const r = await o.userChoice; puerta?.pinta(r.outcome === 'accepted'); } };
   puerta.pinta(); document.body.append(d);
 });
+
+// la pantalla de carga se borra en cuanto termina de desvanecerse
+addEventListener('DOMContentLoaded', () => { const l = document.getElementById('load'); if (!l) return; const o = new MutationObserver(() => { if (l.classList.contains('ok')) { o.disconnect(); setTimeout(() => l.remove(), 700); } }); o.observe(l, { attributes: true, attributeFilter: ['class'] }); });
