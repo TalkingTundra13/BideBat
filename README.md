@@ -30,6 +30,13 @@ Con el secreto puesto, **cualquiera** que abra la web puede entrar con su cuenta
 
 La sesión se guarda en una cookie que la página no puede leer. Dura 30 días desde la última vez que se abre la app, salvo que el servicio la caduque antes. Cada desbloqueo pide confirmación y nunca se repite solo, porque empieza un alquiler de pago.
 
+## Panel del dueño y modo mantenimiento (opcional)
+
+Con la cuenta del dueño, en **Cuenta → Panel de control** se puede poner la app en mantenimiento, pausar el desbloqueo y cerrar todas las sesiones. Lo comprueba el servidor y pide la contraseña cada media hora. Necesita dos secretos:
+
+- `ADMIN_SECRETO`: 32 caracteres o más, al azar.
+- `ADMIN_HUELLA`: `printf 'correo:TU_CORREO_EN_MINÚSCULAS' | openssl dgst -sha256 -hmac "$ADMIN_SECRETO"`
+
 ## Lo que una web no puede hacer
 
 - La notificación de seguimiento se actualiza mientras el móvil mantiene viva la app. Al bloquearlo, Android la frena y el iPhone la para.
@@ -39,7 +46,7 @@ La sesión se guarda en una cookie que la página no puede leer. Dura 30 días d
 
 - `src/`: el código. `src/mapa/` es el mapa 3D ya compilado.
 - `public/`: lo que se publica. Se genera con `npm run build`.
-- `worker.js` y `bicis.js`: el servidor.
+- `worker.js`, `bicis.js` y `control.js`: el servidor.
 
 ## Datos
 
