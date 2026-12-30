@@ -1,0 +1,11 @@
+{
+  "id": "/", "name": "BideBat", "short_name": "BideBat", "lang": "es", "dir": "ltr",
+  "description": "Bicis, buses, topos y aviones de San Sebastián en directo, en un mapa 3D.",
+  "start_url": "/", "scope": "/", "display": "standalone", "orientation": "portrait",
+  "background_color": "#7fe3f0", "theme_color": "#7fe3f0", "categories": ["travel", "navigation"],
+  "icons": [
+    { "src": "/icono-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icono-recortable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -1,1 +1,46 @@
 # BideBat
+
+Bicis, buses, topos y aviones de San Sebastián en directo, en un mapa 3D. Es una web que se instala en Android y en iPhone como una app más. No es una app oficial.
+
+## Publicarla (una vez, gratis)
+
+Necesita Cloudflare, porque Dbus, Euskotren y las fuentes de aviones no aceptan llamadas directas de una web.
+
+1. Crea una cuenta en <https://dash.cloudflare.com>.
+2. En **Workers & Pages**, crea una aplicación importando este repositorio de GitHub.
+3. Deja `npm run build` como orden de compilación y `npx wrangler deploy` como orden de despliegue.
+4. Al terminar te da una dirección acabada en `.workers.dev`. Cada cambio en `main` la actualiza sola.
+
+## Instalarla
+
+- **Android:** abre la dirección en Chrome y pulsa **Instalar**.
+- **iPhone:** ábrela en Safari, toca **Compartir** y luego **Añadir a pantalla de inicio**.
+
+## Activar el desbloqueo de bicis (opcional, solo para ti)
+
+En el Worker, **Settings → Variables and Secrets**, añade dos valores de tipo **Secret**:
+
+| Nombre | Valor |
+|---|---|
+| `BICIS_KEY` | La `x-api-key` que está en `Sources/API.swift` del repositorio privado de iOS |
+| `CODIGO_ACCESO` | Un código inventado por ti, de 10 caracteres o más |
+
+Sin los dos, la app funciona igual, pero sin cuenta ni desbloqueo. **Nunca los escribas en este repositorio ni compartas el código**: quien entre envía su contraseña a través de tu Worker.
+
+La sesión se guarda en una cookie que la página no puede leer. Cada desbloqueo pide confirmación y nunca se repite solo, porque empieza un alquiler de pago.
+
+## Lo que una web no puede hacer
+
+- La notificación de seguimiento se actualiza mientras el móvil mantiene viva la app. Al bloquearlo, Android la frena y el iPhone la para.
+- No hay Actividad en directo ni Isla Dinámica.
+
+## Carpetas
+
+- `src/`: el código. `src/mapa/` es el mapa 3D ya compilado.
+- `public/`: lo que se publica. Se genera con `npm run build`.
+- `worker.js` y `bicis.js`: el servidor.
+- `datos/rutas.py`: actualiza las rutas de vuelo.
+
+## Datos
+
+GBFS de las bicis de San Sebastián, Open Data Euskadi (Dbus, Euskotren y Lurraldebus), © colaboradores de OpenStreetMap, Natural Earth, Open-Meteo, [adsb.fi](https://adsb.fi), OpenSky, adsbdb y Virtual Radar Server. adsb.fi es solo para uso personal y no comercial.

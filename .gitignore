@@ -1,0 +1,4 @@
+node_modules/
+.wrangler/
+*.csv.gz
+.dev.vars
