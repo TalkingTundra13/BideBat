@@ -2,14 +2,20 @@
 
 Bicis, buses y topos de San Sebastián en directo, en un mapa 3D. Es una web que se instala en Android y en iPhone como una app más. No es una app oficial.
 
+## Dónde está
+
+**https://bidebat.pages.dev**
+
 ## Publicarla (una vez, gratis)
 
 Necesita Cloudflare, porque los datos de Dbus y Euskotren no aceptan llamadas directas de una web.
 
 1. Crea una cuenta en <https://dash.cloudflare.com>.
-2. En **Workers & Pages**, crea una aplicación importando este repositorio de GitHub.
-3. Deja `npm run build` como orden de compilación y `npx wrangler deploy` como orden de despliegue.
-4. Al terminar te da una dirección acabada en `.workers.dev`. Cada cambio en `main` la actualiza sola.
+2. En **Workers & Pages**, crea un proyecto de **Pages** llamado `bidebat`, importando este repositorio de GitHub.
+3. Deja `npm run build` como orden de compilación y `public` como carpeta de salida.
+4. Queda publicada en `https://bidebat.pages.dev`. Cada cambio en `main` la actualiza sola.
+
+`wrangler.jsonc` es la configuración de Pages (la web). `wrangler.worker.jsonc` es la del Worker suelto que guarda el objeto de control y redirige la dirección antigua; se publica con `npm run deploy:servidor`.
 
 ## Instalarla
 
