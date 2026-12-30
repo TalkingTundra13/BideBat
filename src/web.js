@@ -58,7 +58,10 @@ if ('serviceWorker' in navigator && 'Notification' in window) {
   const h = new URLSearchParams(location.search).get('abre'); if (h) { pendiente = h; history.replaceState(null, '', '/'); }
   document.addEventListener('visibilitychange', () => { if (clave && !document.hidden) vuelta(); });
 }
-if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('/sw.js').catch(e => console.warn('sw', e.message));
+if ('serviceWorker' in navigator && location.protocol !== 'file:') { // con una versión nueva se vuelve a cargar sola, salvo que haya algo a medias
+  if (navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener('controllerchange', () => { if (!document.querySelector('.hoja')) location.reload(); }, { once: true });
+  navigator.serviceWorker.register('/sw.js').catch(e => console.warn('sw', e.message));
+}
 
 // --- instalación: en el móvil, lo primero es instalarla
 const ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), movil = ios || /Android/i.test(ua);
