@@ -1,5 +1,4 @@
 // Cuenta y desbloqueo de bicis. Solo funciona si en Cloudflare existe el secreto BICIS_KEY.
-// La primera cuenta que entra se queda como dueña: las demás se rechazan sin enviar su contraseña a ningún sitio.
 // La sesión viaja en una cookie HttpOnly: ni la página ni el repositorio ven la clave del servicio o el token.
 const AGENTE = 'bikes/5.50.0.2984 Mozilla/5.0 (Linux; Android 17; SM-S928B Build/CP2A.260605.016; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/159.0.8154.107 Mobile Safari/537.36';
 const LIBERA = '/ube/mobile/v2/member/unlock-bike';
@@ -9,9 +8,7 @@ const mal = (t, status = 400, cookies) => di({ error: t }, status, cookies);
 const galleta = (n, v, s) => `${n}=${encodeURIComponent(v)}; Path=/; Max-Age=${s}; HttpOnly; Secure; SameSite=Strict`;
 const lee = (p, n) => { const m = (p.headers.get('Cookie') || '').split(/;\s*/).find(c => c.startsWith(n + '=')); try { return m ? decodeURIComponent(m.slice(n.length + 1)) : ''; } catch { return ''; } };
 const huella = async s => new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)));
-const deCuenta = async (env, correo) => [...await huella(env.BICIS_KEY + '\n' + correo.toLowerCase())].map(b => b.toString(16).padStart(2, '0')).join('');
-const dueno = env => env.DUENO.get(env.DUENO.idFromName('dueno-' + (env.DUENO_SERIE || '1'))); // cambiar DUENO_SERIE deja elegir dueño otra vez
-export const activo = env => !!env.BICIS_KEY && !!env.DUENO;
+export const activo = env => !!env.BICIS_KEY;
 
 export async function bicis(pide, env, ruta) {
   if (ruta === 'estado' && pide.method === 'GET') return di({ activo: activo(env), dentro: activo(env) && !!lee(pide, SES) });
@@ -27,10 +24,9 @@ export async function bicis(pide, env, ruta) {
     if (ruta === 'entra') {
       if (env.LIMITE && !(await env.LIMITE.limit({ key: 'entra:' + (pide.headers.get('CF-Connecting-IP') || '') })).success) return mal('Demasiados intentos. Espera un minuto.', 429);
       const clave = typeof d.clave === 'string' ? d.clave.slice(0, 200) : ''; if (!s('correo') || !clave) return mal('Faltan el correo o la contraseña.');
-      const quien = await deCuenta(env, s('correo')), d1 = await dueno(env).quien(); if (d1 && d1 !== quien) return mal('Esta BideBat es de otra cuenta.', 403);
       const b = btoa(String.fromCharCode(...new TextEncoder().encode(`${s('correo')}:${clave}`))), r = await llama('/ube/mobile/v1/authenticate', { extra: { Authorization: 'Basic ' + b } });
       if (!r.ok) return mal(r.n === 401 ? 'Correo o contraseña incorrectos.' : `El servicio ha respondido con el error ${r.n}.`, r.n === 401 ? 401 : 502);
-      const t = r.j?.token || r.j?.data?.token || r.h.get('x-auth-token'); if (t && !await dueno(env).reclama(quien)) return mal('Esta BideBat es de otra cuenta.', 403); return t ? di({ dentro: true }, 200, [...nuevas, galleta(SES, t, 2592000)]) : mal('El servicio no ha abierto la sesión.', 502);
+      const t = r.j?.token || r.j?.data?.token || r.h.get('x-auth-token'); return t ? di({ dentro: true }, 200, [...nuevas, galleta(SES, t, 2592000)]) : mal('El servicio no ha abierto la sesión.', 502);
     }
     if (ruta === 'sale') return di({ dentro: false }, 200, [galleta(SES, '', 0)]);
     if (!token) return mal('Entra primero con tu cuenta.', 401);

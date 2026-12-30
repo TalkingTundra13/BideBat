@@ -16,7 +16,7 @@ Necesita Cloudflare, porque Dbus, Euskotren y las fuentes de aviones no aceptan 
 - **Android:** abre la dirección en Chrome y pulsa **Instalar**.
 - **iPhone:** ábrela en Safari, toca **Compartir** y luego **Añadir a pantalla de inicio**.
 
-## Activar el desbloqueo de bicis (opcional, solo para ti)
+## Activar el desbloqueo de bicis (opcional)
 
 En el Worker, **Settings → Variables and Secrets**, añade un valor de tipo **Secret**:
 
@@ -26,7 +26,7 @@ En el Worker, **Settings → Variables and Secrets**, añade un valor de tipo **
 
 Sin él, la app funciona igual, pero sin cuenta ni desbloqueo. **Nunca lo escribas en este repositorio.**
 
-**Entra tú primero:** la primera cuenta que inicia sesión se queda como dueña y las demás se rechazan. Para elegir otra, añade una variable `DUENO_SERIE` con un valor nuevo, por ejemplo `2`.
+Con el secreto puesto, **cualquiera** que abra la web puede entrar con su cuenta: su contraseña pasa por tu Worker (no se guarda) y sus peticiones usan esa clave, que el servicio podría bloquear.
 
 La sesión se guarda en una cookie que la página no puede leer. Cada desbloqueo pide confirmación y nunca se repite solo, porque empieza un alquiler de pago.
 
