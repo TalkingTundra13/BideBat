@@ -2,6 +2,8 @@
 import { Viaje } from './viaje.js';
 import './bicis.js';
 
+const ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), movil = ios || /Android/i.test(ua);
+
 // --- datos: estas fuentes no dejan que las llame un navegador, así que pasan por /r/ (worker.js)
 const HOSTS = ['opendata.euskadi.eus', 'api.adsb.lol'], directo = window.fetch.bind(window);
 window.fetch = (q, o) => { const u = String(q?.url || q); for (const h of HOSTS) if (u.startsWith(`https://${h}/`)) return directo('/r/' + u.slice(8), o); return directo(q, o); };
@@ -58,13 +60,12 @@ if ('serviceWorker' in navigator && 'Notification' in window) {
   const h = new URLSearchParams(location.search).get('abre'); if (h) { pendiente = h; history.replaceState(null, '', '/'); }
   document.addEventListener('visibilitychange', () => { if (clave && !document.hidden) vuelta(); });
 }
-if ('serviceWorker' in navigator && location.protocol !== 'file:') { // con una versión nueva se vuelve a cargar sola, salvo que haya algo a medias
-  if (navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener('controllerchange', () => { if (!document.querySelector('.hoja')) location.reload(); }, { once: true });
+if ('serviceWorker' in navigator && location.protocol !== 'file:') { // con una versión nueva se vuelve a cargar sola, salvo que haya algo a medias; en el iPhone, al abrirla otra vez, porque recargar volvería a pedir la ubicación
+  if (navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener('controllerchange', () => { if (!ios && !document.querySelector('.hoja')) location.reload(); }, { once: true });
   navigator.serviceWorker.register('/sw.js').catch(e => console.warn('sw', e.message));
 }
 
 // --- instalación: en el móvil, lo primero es instalarla
-const ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), movil = ios || /Android/i.test(ua);
 const instalada = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 let ofrece = null, puerta = null;
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); ofrece = e; puerta?.pinta(); });

@@ -49,11 +49,11 @@ function vigila() { clearInterval(vigia); if ('Notification' in window && Notifi
 
 // en el móvil, el mapa pone sus botones; en el ordenador se conserva la lista de estaciones y los botones van arriba
 const movil = /Android|iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-if (movil && guarda('bicis') === '1') window.Bicis3D = { // con esto el mapa enseña sus botones de desbloquear, viaje y cuenta
+if (movil && guarda('bicis') !== '0') window.Bicis3D = { // con esto el mapa enseña sus botones de desbloquear, viaje y cuenta
   unlock: () => con(escanea), tab: n => n === 'cuenta' ? con(cuenta) : n === 'viaje' ? con(viaje) : open('https://www.dbizi.eus', '_blank', 'noopener'), tap: (la, lo) => open(`https://www.google.com/maps/search/?api=1&query=${la},${lo}`, '_blank', 'noopener'),
   locate: () => sigueme(), ready: () => sigueme(), night() { }, pos: () => '',
 };
 let ojo = null; function sigueme() { if (ojo !== null || !navigator.geolocation) return; ojo = navigator.geolocation.watchPosition(p => { sitio = [p.coords.latitude, p.coords.longitude]; window.oficial?.me?.(...sitio); }, () => { navigator.geolocation.clearWatch(ojo); ojo = null; }, { enableHighAccuracy: true, maximumAge: 15000 }); }
 let barra = null; function rotula() { if (barra) barra.firstChild.textContent = dentro ? 'Mi cuenta' : 'Iniciar sesión'; }
 function ponBarra() { barra = document.createElement('div'); barra.id = 'cuentas'; barra.innerHTML = '<button class="btn"></button><button class="btn go">Desbloquear bici</button>'; barra.firstChild.onclick = () => con(cuenta); barra.lastChild.onclick = () => con(escanea); document.body.append(barra); rotula(); }
-pide('estado').then(r => { dentro = !!r.dentro; if (!movil) { if (r.activo) { ponBarra(); if (dentro) vigila(); } return; } const si = r.activo ? '1' : null; if (guarda('bicis') !== si) { guarda('bicis', si); if (guarda('bicis') === si) location.reload(); } else if (dentro) vigila(); }).catch(() => { });
+pide('estado').then(r => { dentro = !!r.dentro; if (!movil) { if (r.activo) { ponBarra(); if (dentro) vigila(); } return; } const si = r.activo ? '1' : '0', cambia = (guarda('bicis') !== '0') !== r.activo; guarda('bicis', si); if (cambia && guarda('bicis') === si) location.reload(); else if (dentro) vigila(); }).catch(() => { });
