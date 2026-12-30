@@ -1,7 +1,7 @@
 // Monta public/ a partir de src/. Uso: npm run build
 import { buildSync } from 'esbuild'; import { createHash } from 'crypto'; import fs from 'fs';
 const lee = f => fs.readFileSync(f, 'utf8'), comun = { bundle: true, minify: true, charset: 'utf8', target: ['chrome90', 'safari16'], loader: { '.topo': 'text' }, legalComments: 'none' };
-buildSync({ ...comun, entryPoints: ['src/aviones.js'], outfile: 'public/aviones.js' }); buildSync({ ...comun, entryPoints: ['src/web.js'], outfile: 'public/web.js' }); buildSync({ ...comun, entryPoints: ['src/web.css'], outfile: 'public/web.css' }); buildSync({ ...comun, format: 'iife', globalName: 'Lector', entryPoints: ['src/lector.js'], outfile: 'public/lector.js' });
+buildSync({ ...comun, entryPoints: ['src/aviones.js'], outfile: 'public/aviones.js' }); buildSync({ ...comun, entryPoints: ['src/web.js'], outfile: 'public/web.js' }); buildSync({ ...comun, entryPoints: ['src/web.css'], outfile: 'public/web.css' }); buildSync({ ...comun, entryPoints: ['src/trenes.js'], outfile: 'public/trenes.js' }); buildSync({ ...comun, format: 'iife', globalName: 'Lector', entryPoints: ['src/lector.js'], outfile: 'public/lector.js' });
 // src/mapa/app.js es el mapa ya compilado: se le abre una puerta para que los aviones y el seguimiento puedan usarlo
 let s = lee('src/mapa/app.js'); const N = '([\\w$]+)', uno = (p, q) => { const m = s.match(new RegExp(p)); if (!m) throw new Error('No encuentro en el mapa: ' + q); return m.slice(1); };
 const [escena] = uno(`\\.renderOrder=4,${N}\\.add\\(${N}\\)`, 'escena'), [malla, geom, attr, basico] = uno(`=new ${N}\\(new ${N}\\(\\)\\.setAttribute\\(\`position\`,new ${N}\\([\\w$]+,3\\)\\),new ${N}\\(\\{color:\`#2f7bff\``, 'marcador');
@@ -21,6 +21,6 @@ h = h.replace('</head>', `<meta name="description" content="Bicis, buses, topos 
 const vi = createHash('sha256').update(fs.readFileSync('public/icono-512.png')).digest('hex').slice(0, 8), conV = t => t.replace(/(\/icono-[\w]+\.png)(\?v=\w+)?(?=")/g, `$1?v=${vi}`);
 h = conV(h); fs.writeFileSync('public/manifest.webmanifest', conV(lee('public/manifest.webmanifest')));
 fs.writeFileSync('public/index.html', h);
-const fijos = ['/', '/web.css', '/web.js', '/app.js', '/aviones.js', '/rutas.js', '/lector.js', '/manifest.webmanifest', '/icono-180.png', '/icono-192.png', '/icono-512.png'], v = createHash('sha256'); for (const f of fijos) v.update(fs.readFileSync('public' + (f === '/' ? '/index.html' : f))); v.update(lee('src/sw.js'));
+const fijos = ['/', '/web.css', '/web.js', '/app.js', '/aviones.js', '/rutas.js', '/lector.js', '/trenes.js', '/manifest.webmanifest', '/icono-180.png', '/icono-192.png', '/icono-512.png'], v = createHash('sha256'); for (const f of fijos) v.update(fs.readFileSync('public' + (f === '/' ? '/index.html' : f))); v.update(lee('src/sw.js'));
 fs.writeFileSync('public/sw.js', lee('src/sw.js').replace('__VERSION__', v.digest('hex').slice(0, 12)).replace('__FIJOS__', JSON.stringify(fijos)));
 console.log('public/ listo');
