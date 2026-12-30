@@ -1,0 +1,44 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>BideBat · Prueba de la MUGI</title><link rel="icon" href="/icono-192.png"><style>
+:root{color-scheme:dark}body{margin:0;min-height:100vh;box-sizing:border-box;padding:max(env(safe-area-inset-top),16px) 18px calc(env(safe-area-inset-bottom) + 24px);background:#17113a;color:#f6f2ff;font-family:system-ui,sans-serif}
+main{max-width:520px;margin:0 auto}h1{font-size:26px;line-height:1.15;margin:16px 0 8px}p{font-size:16px;line-height:1.4;margin:0 0 14px}small{color:#bdb3ea}
+button{width:100%;min-height:56px;margin-top:10px;border:3px solid #0d0828;border-radius:17px;background:#7a5cff;color:#fff;font:800 18px system-ui}button.w{background:#2a2163}button:disabled{opacity:.55}
+#estado{margin-top:16px;padding:14px;border-radius:16px;background:#2a2163;font-weight:700;font-size:17px;line-height:1.35}
+pre{margin-top:14px;padding:12px;border-radius:14px;background:#0f0b2a;color:#d9d2f5;font-size:12.5px;line-height:1.45;white-space:pre-wrap;word-break:break-word;max-height:48vh;overflow:auto;user-select:text}
+a{color:#ffd21f}
+</style></head><body><main>
+<h1>Prueba de la MUGI</h1>
+<p>Esto solo comprueba si el navegador puede leer tu tarjeta. <b>No la modifica.</b> Si funciona, el siguiente paso sería enseñar el saldo y los viajes en BideBat.</p>
+<button id="b">Leer la tarjeta</button>
+<button id="c" class="w" hidden>Copiar el resultado</button>
+<div id="estado">Pulsa el botón y acerca la MUGI a la parte de arriba del móvil.</div>
+<pre id="log"></pre>
+<p><small>Si no puedes leerla aquí, dímelo con lo que ponga arriba.</small></p>
+</main><script>
+const L = document.getElementById('log'), E = document.getElementById('estado'), B = document.getElementById('b'), C = document.getElementById('c');
+const t0 = Date.now(), di = s => { L.textContent += `[${((Date.now() - t0) / 1000).toFixed(1)}s] ${s}\n`; C.hidden = false; }, fija = s => { E.textContent = s; };
+const hex = d => { try { return [...new Uint8Array(d.buffer || d)].map(x => x.toString(16).padStart(2, '0')).join(' '); } catch { return '(no se puede leer)'; } };
+di('Navegador: ' + navigator.userAgent);
+di('Web NFC en este navegador: ' + ('NDEFReader' in window ? 'sí' : 'NO'));
+if (!('NDEFReader' in window)) fija(/iPhone|iPad|iPod/.test(navigator.userAgent) ? 'El iPhone no deja que ninguna web use el NFC. Solo lo pueden hacer las apps.' : 'Este navegador no puede usar el NFC. En Android, prueba con Chrome.');
+navigator.permissions?.query({ name: 'nfc' }).then(p => di('Permiso de NFC: ' + p.state)).catch(e => di('Permiso de NFC: no se puede consultar (' + e.name + ')'));
+B.onclick = async () => {
+  B.disabled = true; fija('Acerca la MUGI a la parte de arriba del móvil…');
+  if (!('NDEFReader' in window)) { B.disabled = false; return di('No se puede: este navegador no tiene Web NFC.'); }
+  try {
+    const r = new NDEFReader();
+    r.onreading = e => {
+      fija('¡Tarjeta leída! Copia el resultado y pásamelo.');
+      di('LEÍDA. Número de serie: ' + (e.serialNumber || '(no lo da)'));
+      const m = e.message?.records || []; di('Trozos de datos: ' + m.length);
+      m.forEach((x, i) => { di(` ${i + 1}) tipo=${x.recordType} medio=${x.mediaType || '-'} id=${x.id || '-'} bytes=${x.data ? x.data.byteLength : 0}`); if (x.data) { di('    hex: ' + hex(x.data).slice(0, 600)); try { di('    texto: ' + new TextDecoder().decode(x.data).replace(/[^\x20-\x7e\xa0-\xff]/g, '.').slice(0, 200)); } catch { } } });
+      if (!m.length) di('Sin datos legibles: la tarjeta no guarda la información en el formato que entienden las webs.');
+    };
+    r.onreadingerror = () => { fija('El móvil ve la tarjeta, pero no puede leerla desde una web.'); di('ERROR DE LECTURA: tarjeta detectada, pero su contenido no es del tipo que una web puede leer (NDEF).'); };
+    await r.scan(); di('Buscando tarjeta… (acércala)');
+  } catch (e) {
+    B.disabled = false; di('FALLO: ' + e.name + ' — ' + e.message);
+    fija(e.name === 'NotAllowedError' ? 'No has dado permiso, o el NFC está apagado en los ajustes del móvil.' : e.name === 'NotSupportedError' ? 'Este móvil no tiene NFC, o está apagado.' : 'No se ha podido empezar a leer: ' + e.name);
+  }
+};
+C.onclick = async () => { try { await navigator.clipboard.writeText(L.textContent); C.textContent = 'Copiado'; setTimeout(() => C.textContent = 'Copiar el resultado', 2000); } catch { getSelection().selectAllChildren(L); } };
+</script></body></html>
