@@ -28,8 +28,9 @@ html,body{background:#5fd0f5}html.dark,.dark body{background:#17113a}html.negro,
 /* tamaño de la interfaz, ajustes y vista limpia */
 #dock,#tools,#top{zoom:var(--ui,.8)}#sheet,#info,.hoja .card,#mapaElige{zoom:calc(.35 + .65*var(--ui,.8))}.sn span,.sn i{zoom:calc(.3 + .7*var(--ui,.8))}
 #bNom,#bDark,#bLow{display:none!important}
-.limpia #dock,.limpia #tools,.limpia #top,.limpia #labels,.limpia #cuentas,.limpia #pops{visibility:hidden!important;pointer-events:none!important}.limpia #labels *,.limpia #dock *,.limpia #tools *,.limpia #top *,.limpia #cuentas *{visibility:hidden!important;pointer-events:none!important}
-#vuelve{display:none;position:fixed;right:12px;bottom:calc(var(--b,0px) + 14px);z-index:30;width:44px;height:44px;border-radius:50%;background:#17113a80;place-items:center}#vuelve svg{stroke:#fff;width:22px;height:22px}.limpia #vuelve{display:grid;opacity:.55}
+/* se esconden los menús, no el mapa; si se toca una parada o una bici, su ficha sale y al cerrarla se vuelve a esconder */
+.limpia #tools,.limpia #top,.limpia #cuentas,.limpia #dock:not(:has([data-a=x])){display:none!important}
+#vuelve{display:none;position:fixed;right:12px;top:calc(var(--t,0px) + 12px);z-index:30;width:44px;height:44px;border-radius:50%;background:#17113a80;place-items:center}#vuelve svg{stroke:#fff;width:22px;height:22px}.limpia #vuelve{display:grid;opacity:.55}
 #ajustes h3{margin:16px 0 7px;font-size:15px;font-weight:800}#ajustes .ad{margin:-4px 0 8px}.ops{display:flex;gap:7px}.ops button{flex:1;min-height:42px;border-radius:13px;background:var(--soft);font-weight:800;font-size:14.5px;padding:4px 4px 1px}.ops [aria-pressed=true]{background:var(--vio);color:#fff}
 .tam{display:flex;align-items:center;gap:10px;font-weight:900}.tam span{font-size:14px}.tam b{font-size:23px}.tam input{flex:1;min-width:0;height:36px;accent-color:var(--vio)}.tam output{min-width:52px;text-align:right;font-size:14px}#ajustes [data-oculta]{width:100%;margin-top:12px}#ajustes.mide{background:none}
 /* planificador */
