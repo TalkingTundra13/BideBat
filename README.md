@@ -18,14 +18,15 @@ Necesita Cloudflare, porque Dbus, Euskotren y las fuentes de aviones no aceptan 
 
 ## Activar el desbloqueo de bicis (opcional, solo para ti)
 
-En el Worker, **Settings → Variables and Secrets**, añade dos valores de tipo **Secret**:
+En el Worker, **Settings → Variables and Secrets**, añade un valor de tipo **Secret**:
 
 | Nombre | Valor |
 |---|---|
 | `BICIS_KEY` | La `x-api-key` que está en `Sources/API.swift` del repositorio privado de iOS |
-| `CODIGO_ACCESO` | Un código inventado por ti, de 10 caracteres o más |
 
-Sin los dos, la app funciona igual, pero sin cuenta ni desbloqueo. **Nunca los escribas en este repositorio ni compartas el código**: quien entre envía su contraseña a través de tu Worker.
+Sin él, la app funciona igual, pero sin cuenta ni desbloqueo. **Nunca lo escribas en este repositorio.**
+
+**Entra tú primero:** la primera cuenta que inicia sesión se queda como dueña y las demás se rechazan. Para elegir otra, añade una variable `DUENO_SERIE` con un valor nuevo, por ejemplo `2`.
 
 La sesión se guarda en una cookie que la página no puede leer. Cada desbloqueo pide confirmación y nunca se repite solo, porque empieza un alquiler de pago.
 

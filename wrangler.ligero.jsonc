@@ -2,5 +2,7 @@
   "name": "bidebat",
   "main": "worker.js",
   "compatibility_date": "2026-01-01",
+  "durable_objects": { "bindings": [{ "name": "DUENO", "class_name": "Dueno" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Dueno"] }],
   "ratelimits": [{ "name": "LIMITE", "namespace_id": "7301", "simple": { "limit": 5, "period": 60 } }]
 }

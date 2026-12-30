@@ -1,4 +1,5 @@
 import { bicis } from './bicis.js';
+import { DurableObject } from 'cloudflare:workers';
 import { estaticos } from './estaticos.js';
 
 // Sirve la web y hace de intermediario con las fuentes que no aceptan llamadas de un navegador.
@@ -10,6 +11,12 @@ const REGLAS = [
   [/^api\.adsb\.lol\/v2\/point\/-?[\d.]+\/-?[\d.]+\/50$/, 15],
   [/^api\.adsb\.lol\/v2\/point\/-?[\d.]+\/-?[\d.]+\/250$/, 40],
 ];
+// Recuerda qué cuenta es la dueña (solo una huella, nunca el correo)
+export class Dueno extends DurableObject {
+  async quien() { return (await this.ctx.storage.get('h')) || ''; }
+  async reclama(h) { const a = await this.quien(); if (!a) { await this.ctx.storage.put('h', h); return true; } return a === h; }
+}
+
 export default {
   async fetch(pide, env, ctx) {
     const u = new URL(pide.url); if (u.pathname.startsWith('/b/')) return bicis(pide, env, u.pathname.slice(3)); if (!u.pathname.startsWith('/r/')) return env.ASSETS ? env.ASSETS.fetch(pide) : estaticos(pide, env);
