@@ -3,7 +3,7 @@ import { Viaje } from './viaje.js';
 import './bicis.js';
 
 // --- datos: estas fuentes no dejan que las llame un navegador, así que pasan por /r/ (worker.js)
-const HOSTS = ['opendata.euskadi.eus', 'opendata.adsb.fi', 'opensky-network.org', 'api.adsb.lol'], directo = window.fetch.bind(window);
+const HOSTS = ['opendata.euskadi.eus', 'api.adsb.lol'], directo = window.fetch.bind(window);
 window.fetch = (q, o) => { const u = String(q?.url || q); for (const h of HOSTS) if (u.startsWith(`https://${h}/`)) return directo('/r/' + u.slice(8), o); return directo(q, o); };
 
 // --- seguimiento: la notificación se va actualizando mientras el móvil deje viva la app
@@ -27,12 +27,12 @@ function cuentaAvion() {
   if (datos.de && datos.a) { s += `\n${datos.de} → ${datos.a}`; if (!a.suelo && a.kmh > 200) { const m = Math.round(km(a.la, a.lo, datos.aLat, datos.aLon) / a.kmh * 60); s += `, quedan unos ${m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : m + ' min'}`; } } return s;
 }
 async function vuelta() {
-  clearTimeout(reloj); const mio = turno; if (!clave) return; let espera = 10e3;
+  clearTimeout(reloj); const mio = turno; if (!clave) return; const espera = viaje ? 10e3 : 25e3;
   try {
     if (viaje) {
       if (Date.now() - leido > (viaje.tren ? 59e3 : 29e3)) { leido = Date.now(); const v = viaje, r = await fetch(v.url + '?t=' + leido, { signal: AbortSignal.timeout(15e3) }); if (!r.ok) throw new Error(r.status); const b = new Uint8Array(await r.arrayBuffer()); if (mio !== turno) return; viaje.lee(b); }
     } else {
-      const r = await fetch('https://opendata.adsb.fi/api/v2/hex/' + clave.slice(6).replace('~', ''), { signal: AbortSignal.timeout(12e3) }); if (!r.ok && r.status !== 404) throw new Error(r.status); const d = r.ok ? (await r.json()).ac?.[0] : null; if (mio !== turno) return;
+      const r = await fetch('https://api.adsb.lol/v2/hex/' + clave.slice(6).replace('~', ''), { signal: AbortSignal.timeout(12e3) }); if (!r.ok && r.status !== 404) throw new Error(r.status); const d = r.ok ? (await r.json()).ac?.[0] : null; if (mio !== turno) return;
       if (typeof d?.lat === 'number') { const suelo = d.alt_baro === 'ground'; avion = { la: d.lat, lo: d.lon, suelo, m: suelo ? 0 : Math.max(0, (+d.alt_baro || d.alt_geom || 0) * .3048), kmh: (d.gs || 0) * 1.852, vs: (d.baro_rate ?? d.geom_rate ?? 0) * .00508 }; visto = Date.now(); if (!suelo) volaba = true; }
     }
   } catch (e) { console.warn('Seguimiento', e.message); }

@@ -5,8 +5,8 @@ import { creaMundo } from './mundo.js';
 import { alternaAvion, atiende, botonAvion, completaAvion, vigilaFicha } from './directo.js';
 
 (() => {
-  const API = 'https://opendata.adsb.fi/api/v3/lat/43.312/lon/-1.974/dist/50', RESERVA = 'https://api.adsb.lol/v2/point/43.312/-1.974/50';
-  const CADA = 5000, CADUCA = 60; // ms entre consultas; segundos sin señal hasta quitar un avión
+  const API = 'https://api.adsb.lol/v2/point/43.312/-1.974/50';
+  const CADA = 20000, CADUCA = 100; // ms entre consultas; segundos sin señal hasta quitar un avión
 
   const css = document.createElement('style'); css.textContent = `
 .avl{position:absolute;left:0;top:0;pointer-events:auto;padding:0;width:0;height:0}
@@ -64,13 +64,13 @@ import { alternaAvion, atiende, botonAvion, completaAvion, vigilaFicha } from '.
   }
   // entre una consulta y otra sigue recto a su velocidad; la corrección se reparte para que no dé saltos
   function sitio(a, ahora, k) {
-    const s = Math.min(30, Math.max(0, (ahora - a.t) / 1000)), x = a.bx + a.vx * s, z = a.bz + a.vz * s, h = a.suelo ? 0 : Math.max(0, a.alt + a.vs * s);
+    const s = Math.min(90, Math.max(0, (ahora - a.t) / 1000)), x = a.bx + a.vx * s, z = a.bz + a.vz * s, h = a.suelo ? 0 : Math.max(0, a.alt + a.vs * s);
     a.x = (a.x ?? x) + (x - (a.x ?? x)) * k; a.z = (a.z ?? z) + (z - (a.z ?? z)) * k; a.h = (a.h ?? h) + (h - (a.h ?? h)) * k; a.rot += (((a.r0 - a.rot) % 360 + 540) % 360 - 180) * k;
   }
   async function consulta() {
     clearTimeout(reloj); if (!vivo || document.hidden || mundo.abierto) return; const mio = ++turno; let espera = CADA;
     try {
-      const j = await baja(API).catch(e => { if (e.status === 429) throw e; return baja(RESERVA); }); if (mio !== turno || !vivo) return; const ahora = Date.now();
+      const j = await baja(API); if (mio !== turno || !vivo) return; const ahora = Date.now();
       for (const d of j.ac || []) anota(d, ahora);
       ultimo = ahora; fallo = false;
     } catch (e) { if (mio !== turno) return; fallo = true; espera = e.status === 429 ? 60000 : 15000; console.warn('Aviones', e.message); }
@@ -105,7 +105,7 @@ import { alternaAvion, atiende, botonAvion, completaAvion, vigilaFicha } from '.
   // --- interfaz
   function pinta() {
     if (!panel) return; const a = aviones.get(abierto); panel.hidden = !abierto; document.documentElement.classList.toggle('avon', !!abierto); if (!abierto) return;
-    const pie = `<p class="pie">${fallo ? (ultimo ? 'Sin conexión con los aviones. Lo intento otra vez enseguida.' : 'No consigo cargar los aviones. Lo intento otra vez enseguida.') : 'En directo. Datos: adsb.fi' + (a ? ' · Rutas: adsbdb.com, orientativas' : '')}</p>`;
+    const pie = `<p class="pie">${fallo ? (ultimo ? 'Sin conexión con los aviones. Lo intento otra vez enseguida.' : 'No consigo cargar los aviones. Lo intento otra vez enseguida.') : 'En directo. Datos: adsb.lol' + (a ? ' · Rutas: adsbdb.com, orientativas' : '')}</p>`;
     let h;
     if (a) {
       h = ficha(a, km(a), 'km del centro') + pie + '<div class="two">' + botonAvion(a) + '<button class="btn" data-v="l">Ver la lista</button></div>';

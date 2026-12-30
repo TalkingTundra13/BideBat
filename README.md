@@ -32,6 +32,7 @@ La sesión se guarda en una cookie que la página no puede leer. Cada desbloqueo
 ## Lo que una web no puede hacer
 
 - La notificación de seguimiento se actualiza mientras el móvil mantiene viva la app. Al bloquearlo, Android la frena y el iPhone la para.
+- Los aviones usan adsb.lol, con un cupo diario pequeño: salen los de las zonas con más tráfico y se renuevan cada diez minutos.
 - No hay Actividad en directo ni Isla Dinámica.
 
 ## Carpetas
@@ -43,4 +44,4 @@ La sesión se guarda en una cookie que la página no puede leer. Cada desbloqueo
 
 ## Datos
 
-GBFS de las bicis de San Sebastián, Open Data Euskadi (Dbus, Euskotren y Lurraldebus), © colaboradores de OpenStreetMap, Natural Earth, Open-Meteo, [adsb.fi](https://adsb.fi), OpenSky, adsbdb y Virtual Radar Server. adsb.fi es solo para uso personal y no comercial.
+GBFS de las bicis de San Sebastián, Open Data Euskadi (Dbus, Euskotren y Lurraldebus), © colaboradores de OpenStreetMap, Natural Earth, Open-Meteo, [adsb.lol](https://adsb.lol) (ODbL), adsbdb y Virtual Radar Server.

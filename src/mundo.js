@@ -1,5 +1,6 @@
-// La Tierra redonda con los aviones de todo el mundo. OpenSky da el mundo entero de una vez;
-// si no responde o se acaba su cupo diario, se recorre por zonas con adsb.fi (una petición por segundo como mucho).
+// La Tierra redonda con los aviones de todo el mundo, recorrida por zonas con adsb.lol. Su cupo diario es pequeño:
+// solo se miran las zonas con más tráfico (casi nueve de cada diez aviones), y cada una como mucho cada diez minutos.
+// OpenSky y adsb.fi no responden a servidores en la nube, y un navegador no puede llamarlos directamente.
 import { geoOrthographic, geoPath, geoGraticule10 } from 'd3-geo';
 import { feature, mesh } from 'topojson-client';
 import T110 from './tierra-110m.topo';
@@ -9,8 +10,8 @@ import * as busca from './busca.js';
 import { alternaAvion, botonAvion, completaAvion } from './directo.js';
 import { $, esc, num, baja, ficha, nombre, ICO, X, pideRuta, rutas, calma } from './comun.js';
 
-const FI = 'https://opendata.adsb.fi/api/', CIELO = 'https://opensky-network.org/api/states/all';
-const CASA = [-1.981, 43.3183], RAD = Math.PI / 180, PASO = 1150, CADA_MUNDO = 120e3, CADUCA = 420e3, INK = '#1c1646';
+const FI = 'https://api.adsb.lol/v2/';
+const CASA = [-1.981, 43.3183], RAD = Math.PI / 180, PASO = 1150, CADUCA = 900e3, CADA_ZONA = 600, INK = '#1c1646';
 const SITIOS = [['San Sebastián', ...CASA, 0], ['Madrid', -3.7, 40.42, 2], ['Londres', -.13, 51.5, 2], ['París', 2.35, 48.86, 3.5], ['Roma', 12.5, 41.9, 2.5], ['Berlín', 13.4, 52.52, 3], ['Moscú', 37.62, 55.75, 1.6], ['Estambul', 28.98, 41.01, 2], ['El Cairo', 31.24, 30.04, 1.6], ['Lagos', 3.4, 6.5, 1.8], ['Nairobi', 36.82, -1.29, 1.8], ['Johannesburgo', 28.05, -26.2, 1.6], ['Dubái', 55.27, 25.2, 1.8], ['Delhi', 77.2, 28.6, 1.6], ['Bangkok', 100.5, 13.75, 1.8], ['Pekín', 116.4, 39.9, 1.6], ['Tokio', 139.7, 35.68, 1.6], ['Singapur', 103.8, 1.35, 2], ['Sídney', 151.2, -33.87, 1.6], ['Nueva York', -74, 40.7, 1.6], ['Los Ángeles', -118.24, 34.05, 1.6], ['Ciudad de México', -99.13, 19.43, 1.8], ['Bogotá', -74.07, 4.71, 1.8], ['São Paulo', -46.63, -23.55, 1.6], ['Buenos Aires', -58.4, -34.6, 1.8], ['Bilbao', -2.93, 43.26, 14], ['Barcelona', 2.17, 41.39, 5], ['Lisboa', -9.14, 38.72, 4], ['Biarritz', -1.56, 43.48, 24], ['Burdeos', -.58, 44.84, 10], ['Sevilla', -5.98, 37.39, 6], ['Zaragoza', -.88, 41.65, 10], ['Vitoria', -2.67, 42.85, 24], ['Pamplona', -1.64, 42.81, 24]];
 
 export function creaMundo({ alAbrir, alCerrar, verCerca }) {
@@ -40,40 +41,31 @@ export function creaMundo({ alAbrir, alCerrar, verCerca }) {
     const a = aviones.get(d.hex); if (a && a.t > d.t) return;
     if (!a) aviones.set(d.hex, d); else { for (const k of ['flight', 'r', 'tipo', 'pais']) if (!d[k]) delete d[k]; Object.assign(a, d); }
   }
-  const deCielo = (s, ahora) => { if (typeof s[5] !== 'number' || typeof s[6] !== 'number') return; const v = s[9] || 0; mete({ hex: s[0], flight: (s[1] || '').trim(), pais: s[2] || '', lon: s[5], lat: s[6], suelo: !!s[8], alt: Math.max(0, s[7] ?? s[13] ?? 0), g: v, kmh: v * 3.6, r0: s[10] || 0, vs: s[11] || 0, emerg: ['7500', '7600', '7700'].includes(s[14]), t: Math.min(ahora, (s[3] || ahora / 1000) * 1000) }); };
   const deFi = (d, ahora) => { if (!d.hex || typeof d.lat !== 'number' || typeof d.lon !== 'number') return; const suelo = d.alt_baro === 'ground', pies = suelo ? 0 : typeof d.alt_baro === 'number' ? d.alt_baro : d.alt_geom ?? 0, v = (d.gs || 0) * .514444; mete({ hex: d.hex, flight: (d.flight || '').trim(), r: d.r || '', tipo: d.desc || d.t || '', lon: d.lon, lat: d.lat, suelo, alt: Math.max(0, pies * .3048), g: v, kmh: v * 3.6, r0: d.track ?? d.true_heading ?? 0, vs: (d.baro_rate ?? d.geom_rate ?? 0) * .00508, emerg: !!d.emergency && d.emergency !== 'none' || ['7500', '7600', '7700'].includes(d.squawk), t: ahora - (d.seen_pos || 0) * 1000 }); };
   function ahi(a, ahora) { const s = a.suelo ? 0 : Math.max(0, (ahora - a.t) / 1000) * a.g / 6371000 / RAD; a.la = Math.max(-89, Math.min(89, a.lat + s * Math.cos(a.r0 * RAD))); a.lo = a.lon + s * Math.sin(a.r0 * RAD) / Math.cos(a.la * RAD); }
 
-  let cieloEn = 0, cieloBien = 0, cieloNo = 0, cieloYa = false, cieloFallo = false, fiFallo = false, fiLibre = 0, hexEn = 0, zonaEn = 0, ocupada = false, visto = 0;
-  const zonas = ZONAS.map(([la, lo, n]) => ({ la, lo, n, peso: Math.sqrt(n + .3), en: 0 })), total = ZONAS.reduce((a, z) => a + z[2], 0);
-  async function cielo() {
-    const t = Date.now(); if (cieloYa || t < cieloNo || t - cieloEn < CADA_MUNDO) return; cieloYa = true; cieloEn = t;
-    try { const j = await baja(CIELO, 30000), ahora = Date.now(); if (!j.states?.length) throw new Error('vacío'); for (const s of j.states) deCielo(s, ahora); cieloBien = ahora; cieloFallo = false; sucio = true; }
-    catch (e) { cieloFallo = true; cieloNo = Date.now() + (e.status === 429 ? 3600e3 : 300e3); console.warn('OpenSky', e.message); }
-    cieloYa = false; estado();
-  }
+  let fiFallo = false, cupo = false, fiLibre = 0, hexEn = 0, zonaEn = 0, ocupada = false, visto = 0;
+  const zonas = ZONAS.slice(0, 60).map(([la, lo, n]) => ({ la, lo, n, peso: Math.sqrt(n + .3), en: 0 })), total = ZONAS.slice(0, 60).reduce((a, z) => a + z[2], 0);
   const lejos = (la, lo) => Math.acos(Math.min(1, Math.max(-1, Math.sin(la * RAD) * Math.sin(lat * RAD) + Math.cos(la * RAD) * Math.cos(lat * RAD) * Math.cos((lo - lon) * RAD)))) / RAD;
-  const barre = () => Date.now() - cieloBien > 300e3;
   function siguiente() {
     const t = Date.now(), a = aviones.get(elegido);
-    if (a && t - hexEn > 10e3) { hexEn = t; return 'v2/hex/' + encodeURIComponent(a.hex.replace('~', '')); }
-    if (zoom >= 4 && t - zonaEn > 6e3) { zonaEn = t; return `v3/lat/${lat.toFixed(2)}/lon/${lon.toFixed(2)}/dist/250`; }
-    if (!barre()) return null;
-    let m = null, n = -1; for (const z of zonas) { const e = z.en ? Math.min(600, (t - z.en) / 1000) : 3000, p = e < 100 ? 0 : z.peso * e * (lejos(z.la, z.lo) < 50 ? 3 : 1); if (p > n) { n = p; m = z; } }
-    if (n <= 0) return null; if (!m.en) visto += m.n; m.en = t; return `v3/lat/${m.la}/lon/${m.lo}/dist/250`;
+    if (a && t - hexEn > 20e3) { hexEn = t; return 'hex/' + encodeURIComponent(a.hex.replace('~', '')); }
+    if (zoom >= 4 && t - zonaEn > 45e3) { zonaEn = t; return `point/${lat.toFixed(1)}/${lon.toFixed(1)}/250`; }
+    let m = null, n = -1; for (const z of zonas) { const e = z.en ? (t - z.en) / 1000 : 3000, p = e < CADA_ZONA ? 0 : z.peso * e * (lejos(z.la, z.lo) < 50 ? 3 : 1); if (p > n) { n = p; m = z; } }
+    if (n <= 0) return null; if (!m.en) visto += m.n; m.en = t; return `point/${m.la}/${m.lo}/250`;
   }
   async function trabaja() {
-    if (!abierto || document.hidden) return; cielo();
+    if (!abierto || document.hidden) return;
     if (ocupada || Date.now() < fiLibre) return; const u = siguiente(); if (!u) return; ocupada = true; fiLibre = Date.now() + PASO;
-    try { const j = await baja(FI + u), ahora = Date.now(); for (const d of j.ac || []) deFi(d, ahora); fiFallo = false; sucio = true; }
-    catch (e) { if (e.status !== 404) { fiFallo = true; fiLibre = Date.now() + (e.status === 429 || e.status === 403 ? 60e3 : 5e3); console.warn('adsb.fi', e.message); } }
+    try { const j = await baja(FI + u), ahora = Date.now(); for (const d of j.ac || []) deFi(d, ahora); fiFallo = cupo = false; sucio = true; }
+    catch (e) { if (e.status !== 404) { fiFallo = true; cupo = e.status === 429; fiLibre = Date.now() + (e.status === 429 || e.status === 403 ? 300e3 : 8e3); console.warn('adsb.lol', e.message); } }
     ocupada = false;
   }
   function estado() {
     if (!abierto) return; const t = Date.now(); for (const a of aviones.values()) if (t - a.t > CADUCA) { aviones.delete(a.hex); if (a.hex === elegido) elige(null); }
-    cumple(); const roto = fiFallo && barre(), n = aviones.size; chapa.classList.toggle('off', roto);
-    const pc = Math.floor(visto / total * 100), falta = barre() && pc < 98 ? ` · ${pc} %` : '';
-    chapa.lastChild.textContent = roto ? (n ? `${num(n)} aviones, sin conexión` : 'Sin conexión con los aviones') : n ? `${num(n)} aviones en directo${falta}` : 'Buscando aviones…'; tarjeta();
+    cumple(); const roto = fiFallo, n = aviones.size; chapa.classList.toggle('off', roto);
+    const pc = Math.floor(visto / total * 100), falta = pc < 98 ? ` · ${pc} %` : '';
+    chapa.lastChild.textContent = roto ? (n ? `${num(n)} aviones, sin datos nuevos` : cupo ? 'Cupo de aviones agotado' : 'Sin conexión con los aviones') : n ? `${num(n)} aviones en directo${falta}` : 'Buscando aviones…'; tarjeta();
   }
   // --- búsqueda: solo se ven los aviones que están volando y cumplen
   const form = caja.querySelector('.busq'), mal = form.querySelector('.mal'); let filtro = null, turnoB = 0;
@@ -96,7 +88,7 @@ export function creaMundo({ alAbrir, alCerrar, verCerca }) {
   form.addEventListener('submit', e => { e.preventDefault(); buscaVuelos(); });
   let hecho = '';
   function tarjeta() {
-    const a = aviones.get(elegido), fu = cieloFallo && barre() ? 'Datos: adsb.fi, zona a zona. OpenSky ahora no responde.' : 'Datos: OpenSky y adsb.fi'; let h;
+    const a = aviones.get(elegido), fu = cupo ? 'adsb.lol ha agotado su cupo por ahora. Lo intento más tarde.' : 'Datos: adsb.lol'; let h;
     if (a) { ahi(a, Date.now()); h = `<div class="card" id="mfi">${ficha(a, 6371 * Math.acos(Math.min(1, Math.sin(a.la * RAD) * Math.sin(CASA[1] * RAD) + Math.cos(a.la * RAD) * Math.cos(CASA[1] * RAD) * Math.cos((a.lo - CASA[0]) * RAD))), 'km a San Sebastián')}<p class="pie">${fu} · Rutas: adsbdb.com, orientativas</p>${botonAvion(a)}</div>`; }
     else if (filtro) {
       const l = [...filtro.hay].map(k => aviones.get(k)).filter(Boolean).sort((p, q) => nombre(p).localeCompare(nombre(q))), r = p => { const t = deVuelo(p); return t ? esc(busca.largo(t)) : esc(p.tipo || 'Ruta desconocida'); };
@@ -201,7 +193,7 @@ export function creaMundo({ alAbrir, alCerrar, verCerca }) {
   function abre() { if (abierto) return; abierto = true; caja.hidden = false; [lon, lat, zoom] = [CASA[0], 25, 1]; elegido = null; filtro = null; hecho = ''; muestraForm(false); talla(); alAbrir(); requestAnimationFrame(cuadro); estado(); trabaja(); }
   function cierra() { if (!abierto) return; abierto = false; caja.hidden = true; vuelo = inercia = null; dedos.clear(); elegido = null; alCerrar(); }
   async function ve(h) { // desde la notificación: ese avión puede no estar aún en el globo
-    abre(); if (!aviones.has(h)) try { const j = await baja(FI + 'v2/hex/' + encodeURIComponent(h.replace('~', ''))); for (const d of j.ac || []) deFi(d, Date.now()); } catch (e) { console.warn('adsb.fi', e.message); }
+    abre(); if (!aviones.has(h)) try { const j = await baja(FI + 'hex/' + encodeURIComponent(h.replace('~', ''))); for (const d of j.ac || []) deFi(d, Date.now()); } catch (e) { console.warn('adsb.lol', e.message); }
     if (aviones.has(h)) elige(h);
   }
   return { ve, abre, cierra, get abierto() { return abierto; }, vacia() { aviones.clear(); }, prueba: { get n() { return aviones.size; }, get vista() { return vista; }, get pos() { return [lon, lat, zoom]; }, get elegido() { return elegido; }, vuela, lienzo } };

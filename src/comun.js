@@ -6,9 +6,9 @@ export const calma = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const RUMBO = ['norte', 'noreste', 'este', 'sureste', 'sur', 'suroeste', 'oeste', 'noroeste'], rumbo = g => RUMBO[Math.round(((g % 360) + 360) % 360 / 45) % 8];
 export const ICO = '<svg viewBox="0 0 24 24"><path d="M12 2.8c1 0 1.6 1.2 1.6 2.8v4l7 4.2v2l-7-2.2v4.2l2.2 1.7V21L12 20l-3.8 1v-1.5l2.2-1.7v-4.2l-7 2.2v-2l7-4.2v-4c0-1.6.6-2.8 1.6-2.8z"/></svg>';
 export const X = '<svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg>';
-let turnoFi = 0; // adsb.fi admite una petición por segundo, contando el globo y la ciudad
+let turnoFi = 0; // a adsb.lol, una petición por segundo como mucho, contando el globo y la ciudad
 export async function baja(url, ms = 12000) {
-  if (url.includes('adsb.fi')) { const t = Date.now(), e = Math.max(0, turnoFi - t); turnoFi = t + e + 1100; if (e) await new Promise(r => setTimeout(r, e)); }
+  if (url.includes('adsb.lol')) { const t = Date.now(), e = Math.max(0, turnoFi - t); turnoFi = t + e + 1100; if (e) await new Promise(r => setTimeout(r, e)); }
   const r = await fetch(url, { cache: 'no-store', credentials: 'omit', signal: AbortSignal.timeout(ms) });
   if (!r.ok) throw Object.assign(new Error(r.status), { status: r.status }); return r.json();
 }

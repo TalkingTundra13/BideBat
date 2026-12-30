@@ -24,7 +24,7 @@ export async function bicis(pide, env, ruta) {
   try {
     if (ruta === 'entra') {
       if (env.LIMITE && !(await env.LIMITE.limit({ key: 'entra:' + (pide.headers.get('CF-Connecting-IP') || '') })).success) return mal('Demasiados intentos. Espera un minuto.', 429);
-      if (!await igual(s('codigo'), env.CODIGO_ACCESO)) return mal('El código de acceso no es correcto.', 403);
+      if (!await igual(s('codigo').toLowerCase(), env.CODIGO_ACCESO.toLowerCase())) return mal('El código de acceso no es correcto.', 403);
       const clave = typeof d.clave === 'string' ? d.clave.slice(0, 200) : ''; if (!s('correo') || !clave) return mal('Faltan el correo o la contraseña.');
       const b = btoa(String.fromCharCode(...new TextEncoder().encode(`${s('correo')}:${clave}`))), r = await llama('/ube/mobile/v1/authenticate', { extra: { Authorization: 'Basic ' + b } });
       if (!r.ok) return mal(r.n === 401 ? 'Correo o contraseña incorrectos.' : `El servicio ha respondido con el error ${r.n}.`, r.n === 401 ? 401 : 502);
