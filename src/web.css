@@ -27,7 +27,7 @@ html,body{background:#5fd0f5}html.dark,.dark body{background:#17113a}html.negro,
 .muni{position:absolute;left:0;top:0;display:flex;align-items:center;gap:7px;pointer-events:auto;height:34px;padding:2px 5px 0 11px;border:3px solid #1c1646;border-radius:12px;background:#0a6fc2;color:#fff;font-weight:900;font-size:14.5px;white-space:nowrap}.muni i{display:grid;place-items:center;min-width:24px;height:22px;margin-top:-2px;padding:2px 5px 0;border-radius:8px;background:#fff;color:#0a6fc2;font-style:normal;font-size:13px}[data-modo=lur] .lb{display:none!important}
 /* tamaño de la interfaz, ajustes y vista limpia */
 #dock,#tools,#top{zoom:var(--ui,.8)}#sheet,#info,.hoja .card,#mapaElige{zoom:calc(.35 + .65*var(--ui,.8))}.sn span,.sn i,.muni{zoom:calc(.3 + .7*var(--ui,.8))}
-#bNom,#bDark,#bLow{display:none!important}
+#bDark,#bLow{display:none!important}
 .limpia #dock,.limpia #tools,.limpia #top,.limpia #labels,.limpia #cuentas,.limpia #pops{visibility:hidden!important;pointer-events:none!important}.limpia #labels *,.limpia #dock *,.limpia #tools *,.limpia #top *,.limpia #cuentas *{visibility:hidden!important;pointer-events:none!important}
 #vuelve{display:none;position:fixed;right:12px;bottom:calc(var(--b,0px) + 14px);z-index:30;width:44px;height:44px;border-radius:50%;background:#17113a80;place-items:center}#vuelve svg{stroke:#fff;width:22px;height:22px}.limpia #vuelve{display:grid;opacity:.55}
 #ajustes h3{margin:16px 0 7px;font-size:15px;font-weight:800}#ajustes .ad{margin:-4px 0 8px}.ops{display:flex;gap:7px}.ops button{flex:1;min-height:42px;border-radius:13px;background:var(--soft);font-weight:800;font-size:14.5px;padding:4px 4px 1px}.ops [aria-pressed=true]{background:var(--vio);color:#fff}

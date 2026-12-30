@@ -8,9 +8,9 @@ function abre() {
   $('#ajustes')?.remove(); const h = document.createElement('section'); h.id = 'ajustes'; h.className = 'hoja'; h.setAttribute('role', 'dialog'); h.setAttribute('aria-label', 'Ajustes');
   const tema = () => R.classList.contains('negro') ? 2 : R.classList.contains('dark') ? 1 : 0, op = (k, l, v) => `<div class="ops" data-g="${k}">${l.map(([t, x]) => `<button data-v="${x}" aria-pressed="${String(x) === String(v)}">${t}</button>`).join('')}</div>`;
   const pinta = () => { h.innerHTML = `<div class="card"><button class="x" data-x aria-label="Cerrar">${X}</button><h2>Ajustes</h2>
+<h3>Idioma / Hizkuntza</h3>${op('idioma', [['Castellano', 0], ['Euskara', 1]], eu ? 1 : 0)}
 <h3>Tamaño de la interfaz</h3><div class="tam"><span>A</span><input type="range" min="55" max="115" step="5" value="${Math.round(ui * 100)}" aria-label="Tamaño de la interfaz"><b>A</b><output>${Math.round(ui * 100)} %</output></div>
 <button class="btn go" data-oculta>Esconder la interfaz</button>
-<h3>Idioma</h3>${op('idioma', [['Castellano', 0], ['Euskara', 1]], eu ? 1 : 0)}
 <h3>Tema</h3>${op('tema', [['Claro', 0], ['Oscuro', 1], ['Negro', 2]], tema())}
 <h3>Vida en la ciudad</h3><p class="ad">Gente, coches y bicis inventados, para dar ambiente.</p>${op('vida', [['Nada', 0], ['Poca', .4], ['Mucha', 1]], lee('vida', 1))}
 <h3>Rendimiento</h3>${op('bajo', [['Completo', 0], ['Bajos recursos', 1]], R.classList.contains('low') ? 1 : 0)}</div>`; }; pinta();
