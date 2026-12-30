@@ -1,5 +1,5 @@
 import { bicis, lee as galletaDe } from './bicis.js';
-import { Control, estado, pagina, vale } from './control.js';
+import { Control, estado, pagina, paginaActiva, vale } from './control.js';
 import { estaticos } from './estaticos.js';
 
 // Sirve la web y hace de intermediario con las fuentes que no aceptan llamadas de un navegador.
@@ -11,7 +11,7 @@ const REGLAS = [
 export { Control };
 export default {
   async fetch(pide, env, ctx) {
-    const u = new URL(pide.url); if (u.pathname.startsWith('/b/')) return bicis(pide, env, u.pathname.slice(3)); const e = await estado(env), cerrada = e.m && !await vale(env, 'dueno', galletaDe(pide, '__Host-bbo'), e);
+    const u = new URL(pide.url); if (u.pathname.startsWith('/b/')) return bicis(pide, env, u.pathname.slice(3)); if (u.pathname === '/activar') return paginaActiva(); const e = await estado(env), cerrada = e.m && !await vale(env, 'dueno', galletaDe(pide, '__Host-bbo'), e);
     if (cerrada && (u.pathname === '/' || u.pathname === '/index.html')) return pagina(e); if (cerrada && u.pathname.startsWith('/r/')) return new Response('En mantenimiento', { status: 503 });
     if (!u.pathname.startsWith('/r/')) return env.ASSETS ? env.ASSETS.fetch(pide) : estaticos(pide, env);
     const destino = u.pathname.slice(3), regla = REGLAS.find(r => r[0].test(destino));

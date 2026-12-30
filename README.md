@@ -32,10 +32,10 @@ La sesión se guarda en una cookie que la página no puede leer. Dura 30 días d
 
 ## Panel del dueño y modo mantenimiento (opcional)
 
-Con la cuenta del dueño, en **Cuenta → Panel de control** se puede poner la app en mantenimiento, pausar el desbloqueo y cerrar todas las sesiones. Lo comprueba el servidor y pide la contraseña cada media hora. Necesita dos secretos:
+El dueño tiene una cuenta propia, solo de BideBat, que no se envía al servicio de bicis. Con ella, en **Cuenta → Panel de control** se puede poner la app en mantenimiento, pausar el desbloqueo y cerrar todas las sesiones. Lo comprueba el servidor y pide la contraseña cada media hora. Necesita dos secretos:
 
 - `ADMIN_SECRETO`: 32 caracteres o más, al azar.
-- `ADMIN_HUELLA`: `printf 'correo:TU_CORREO_EN_MINÚSCULAS' | openssl dgst -sha256 -hmac "$ADMIN_SECRETO"`
+- `ADMIN_ACTIVA`: `caducidad_en_ms.huella`, con la huella HMAC-SHA256 de `activa:CÓDIGO` (clave: `ADMIN_SECRETO`). El dueño fija su correo y su contraseña, una sola vez, en `/activar#CÓDIGO`.
 
 ## Lo que una web no puede hacer
 

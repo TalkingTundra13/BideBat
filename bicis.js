@@ -1,7 +1,7 @@
 // Cuenta y desbloqueo de bicis. Solo funciona si en Cloudflare existe el secreto BICIS_KEY.
 // La sesión viaja en una cookie HttpOnly: ni la página ni el repositorio ven la clave del servicio o el token.
 const AGENTE = 'bikes/5.50.0.2984 Mozilla/5.0 (Linux; Android 17; SM-S928B Build/CP2A.260605.016; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/159.0.8154.107 Mobile Safari/537.36';
-import { cambia, esCorreoDueno, estado, pase, vale } from './control.js';
+import { activa, cambia, esCorreoDueno, pruebaClave, estado, pase, vale } from './control.js';
 const LIBERA = '/ube/mobile/v2/member/unlock-bike';
 const MES = 2592000, SES = '__Host-bb', DISP = '__Host-bbd', DUENO = '__Host-bbo', LLAVE = '__Host-bbl', CERRADA = 'BideBat está en mantenimiento. Vuelve en un rato.', cab = { 'Cache-Control': 'no-store', 'Content-Type': 'application/json; charset=utf-8', 'X-Content-Type-Options': 'nosniff' };
 const di = (o, status = 200, cookies = []) => { const h = new Headers(cab); for (const c of cookies) h.append('Set-Cookie', c); return new Response(JSON.stringify(o), { status, headers: h }); };
@@ -31,7 +31,7 @@ export async function bicis(pide, env, ruta) {
   }
   if (!activo(env)) return mal('El desbloqueo no está activado en este servidor.', 404);
   if (pide.method !== 'POST' || pide.headers.get('Origin') !== new URL(pide.url).origin || !(pide.headers.get('Content-Type') || '').startsWith('application/json')) return mal('No permitido', 403);
-  if (e.m && !dueno && ruta !== 'entra') return mal(CERRADA, 503);
+  if (e.m && !dueno && ruta !== 'entra' && ruta !== 'activa') return mal(CERRADA, 503);
   if (+(pide.headers.get('Content-Length') || 0) > 4000) return mal('Demasiado largo', 413);
   let d; try { d = await pide.json(); } catch { return mal('Datos no válidos'); } const s = (k, n = 200) => typeof d?.[k] === 'string' ? d[k].trim().slice(0, n) : '';
   const base = env.BICIS_URL || 'https://sansebastian.publicbikesystem.net', token = abierta; let disp = lee(pide, DISP); const nuevas = [];
@@ -39,13 +39,18 @@ export async function bicis(pide, env, ruta) {
   const llama = async (camino, { metodo = 'GET', cuerpo, extra = {} } = {}) => { const r = await fetch(base + camino, { method: metodo, redirect: 'manual', signal: AbortSignal.timeout(20000), body: cuerpo && JSON.stringify(cuerpo), headers: { 'x-api-key': env.BICIS_KEY, Accept: 'application/json', 'Accept-Language': 'es', 'User-Agent': AGENTE, 'Device-Id': disp, ...(cuerpo ? { 'Content-Type': 'application/json' } : {}), ...(token ? { 'x-auth-token': token } : {}), ...extra } }); const t = await r.text(); let j = null; try { j = JSON.parse(t); } catch { } return { ok: r.ok, n: r.status, j, t, h: r.headers }; };
   const caduca = () => mal('La sesión ha caducado. Vuelve a entrar.', 401, [galleta(SES, '', 0)]);
   try {
+    if ((ruta === 'entra' || ruta === 'activa') && env.LIMITE && !(await env.LIMITE.limit({ key: 'entra:' + (pide.headers.get('CF-Connecting-IP') || '') })).success) return mal('Demasiados intentos. Espera un minuto.', 429);
+    if (ruta === 'activa') { const m = await activa(env, s('codigo'), s('correo'), typeof d.clave === 'string' ? d.clave.slice(0, 200) : ''); return m ? mal(m, 403) : di({ ok: true }); }
     if (ruta === 'entra') {
-      if (env.LIMITE && !(await env.LIMITE.limit({ key: 'entra:' + (pide.headers.get('CF-Connecting-IP') || '') })).success) return mal('Demasiados intentos. Espera un minuto.', 429);
       const clave = typeof d.clave === 'string' ? d.clave.slice(0, 200) : ''; if (!s('correo') || !clave) return mal('Faltan el correo o la contraseña.');
-      const mio = await esCorreoDueno(env, s('correo')); if (e.m && !mio) return mal(CERRADA, 503); // en mantenimiento no se envía la contraseña de nadie más
+      if (await esCorreoDueno(env, s('correo'))) { // cuenta propia de BideBat: no sale de aquí
+        const v = await pruebaClave(env, clave); if (v === 'bloqueo') return mal('Demasiados intentos. Espera 15 minutos.', 429); if (v !== 'bien') return mal('Correo o contraseña incorrectos.', 401);
+        return di({ dentro: !!token, dueno: true }, 200, [galleta(DUENO, await pase(env, 'dueno', MES), MES), galleta(LLAVE, await pase(env, 'llave', 1800), 1800)]);
+      }
+      if (e.m && !dueno) return mal(CERRADA, 503); // en mantenimiento no se envía la contraseña de nadie más
       const b = btoa(String.fromCharCode(...new TextEncoder().encode(`${s('correo')}:${clave}`))), r = await llama('/ube/mobile/v1/authenticate', { extra: { Authorization: 'Basic ' + b } });
       if (!r.ok) return mal(r.n === 401 ? 'Correo o contraseña incorrectos.' : `El servicio ha respondido con el error ${r.n}.`, r.n === 401 ? 401 : 502);
-      const t = r.j?.token || r.j?.data?.token || r.h.get('x-auth-token'); return t ? di({ dentro: true, dueno: mio }, 200, [...nuevas, galleta(SES, `1~${Date.now()}~${t}`, MES), ...(mio ? [galleta(DUENO, await pase(env, 'dueno', MES), MES), galleta(LLAVE, await pase(env, 'llave', 1800), 1800)] : [])]) : mal('El servicio no ha abierto la sesión.', 502);
+      const t = r.j?.token || r.j?.data?.token || r.h.get('x-auth-token'); return t ? di({ dentro: true, dueno: !!dueno }, 200, [...nuevas, galleta(SES, `1~${Date.now()}~${t}`, MES)]) : mal('El servicio no ha abierto la sesión.', 502);
     }
     if (ruta === 'sale') return di({ dentro: false }, 200, [SES, DUENO, LLAVE].map(n => galleta(n, '', 0)));
     if (ruta === 'panel') return panel(pide, env, e, dueno, d, s);
