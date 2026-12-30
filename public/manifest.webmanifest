@@ -4,8 +4,8 @@
   "start_url": "/", "scope": "/", "display": "standalone", "orientation": "portrait",
   "background_color": "#7fe3f0", "theme_color": "#7fe3f0", "categories": ["travel", "navigation"],
   "icons": [
-    { "src": "/icono-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "/icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "/icono-recortable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    { "src": "/icono-192.png?v=d0dd1531", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icono-512.png?v=d0dd1531", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icono-recortable.png?v=d0dd1531", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }

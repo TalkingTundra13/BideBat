@@ -17,6 +17,9 @@ h = h.replace('</head>', `<meta name="description" content="Bicis, buses, topos 
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="BideBat"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="stylesheet" href="/web.css"><script defer src="/web.js"></script><script defer src="/app.js"></script><script defer src="/aviones.js"></script></head>`)
   .replace('Tiempo: Open-Meteo. App no oficial.', 'Tiempo: Open-Meteo · Aviones: <a href="https://adsb.lol" rel="noopener" target="_blank">adsb.lol</a> (ODbL) y adsbdb. App no oficial.');
+// los navegadores guardan los iconos mucho tiempo: si cambia el dibujo, cambia su dirección
+const vi = createHash('sha256').update(fs.readFileSync('public/icono-512.png')).digest('hex').slice(0, 8), conV = t => t.replace(/(\/icono-[\w]+\.png)(\?v=\w+)?(?=")/g, `$1?v=${vi}`);
+h = conV(h); fs.writeFileSync('public/manifest.webmanifest', conV(lee('public/manifest.webmanifest')));
 fs.writeFileSync('public/index.html', h);
 const fijos = ['/', '/web.css', '/web.js', '/app.js', '/aviones.js', '/rutas.js', '/lector.js', '/manifest.webmanifest', '/icono-180.png', '/icono-192.png', '/icono-512.png'], v = createHash('sha256'); for (const f of fijos) v.update(fs.readFileSync('public' + (f === '/' ? '/index.html' : f))); v.update(lee('src/sw.js'));
 fs.writeFileSync('public/sw.js', lee('src/sw.js').replace('__VERSION__', v.digest('hex').slice(0, 12)).replace('__FIJOS__', JSON.stringify(fijos)));

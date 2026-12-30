@@ -2,6 +2,7 @@
 // Necesita window.oficial.mapa, que añade parche.py al app.js compilado.
 import { $, esc, guarda, num, ICO, X, baja, nombre, pideRuta, ficha } from './comun.js';
 import { creaMundo } from './mundo.js';
+import { horarios } from './horarios.js';
 import { alternaAvion, atiende, botonAvion, completaAvion, vigilaFicha } from './directo.js';
 
 (() => {
@@ -161,7 +162,7 @@ import { alternaAvion, atiende, botonAvion, completaAvion, vigilaFicha } from '.
       verCerca() { abierto = 'lista'; pinta(); },
     });
     window.oficial.mundo = mundo.prueba; // para las pruebas
-    vigilaFicha(M); atiende(M, h => { if (!vivo) enciende(true); mundo.ve(h); }, () => { mundo.cierra(); abierto = null; pinta(); });
+    vigilaFicha(M); horarios(M); atiende(M, h => { if (!vivo) enciende(true); mundo.ve(h); }, () => { mundo.cierra(); abierto = null; pinta(); });
     let toques = [];
     $('#city').addEventListener('click', e => { const t = performance.now(); toques = toques.filter(q => t - q < 2500); toques.push(t); if (toques.length < 5) return; toques = []; e.stopImmediatePropagation(); if (vivo) { enciende(false); M.nota('Aviones escondidos'); } else { mundo.abre(); enciende(true); } }, true);
     document.addEventListener('visibilitychange', () => { if (document.hidden) clearTimeout(reloj); else if (vivo) consulta(); });

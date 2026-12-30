@@ -12,3 +12,11 @@ html,body{background:#5fd0f5}html.dark,.dark body{background:#17113a}html.negro,
 .ios-app #sky,.ios-app #labels,.ios-app #pops,.ios-app #info,.ios-app #instala,.ios-app .hoja,.ios-app #mun,.ios-app #sheet{bottom:calc(0px - var(--falta,0px))}
 .ios-app #gl{height:calc(100% + var(--falta,0px))}
 .ios-app #dock,.ios-app #avp{bottom:calc(var(--b) + 30px - var(--falta,0px))}.ios-app #mun .abajo{bottom:calc(var(--b) + 30px)}
+
+/* horarios */
+.horas{place-items:start center;grid-template-columns:minmax(0,1fr)}.horas .card{max-width:560px;min-width:0}.horas .atras{display:block;min-height:40px;font-weight:800;font-size:16px;color:var(--fg)}.horas h2 .lin{vertical-align:3px}.horas input[type=search]{margin-top:4px}
+.horas .dias,.horas .sen{display:flex;gap:8px;overflow-x:auto;padding:12px 0 4px;scrollbar-width:none}.horas .sen{flex-wrap:wrap}.horas .dias button,.horas .sen button{flex:none;min-height:42px;padding:3px 15px 0;border-radius:14px;background:var(--soft);color:var(--fg);font-weight:800;font-size:15px}.horas [aria-pressed=true]{background:var(--vio)!important;color:#fff!important}
+.horas .sel{display:flex;align-items:center;gap:10px;margin-top:10px;font-weight:800}.horas select{flex:1;min-width:0;height:50px;border:3px solid var(--ink);border-radius:15px;padding:2px 12px 0;font:inherit;font-size:16px;background:var(--field);color:var(--fg)}.negro .horas select{border-color:#38383e}
+.horas section{margin-top:16px}.horas .tit{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;text-align:left;font-size:17px;line-height:1.15}.horas .tit b{font-weight:800}
+.horas table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.horas tr{border-bottom:2px dashed var(--line)}.horas th{width:46px;vertical-align:top;text-align:left;font-weight:900;font-size:19px;padding:9px 0 6px}.horas td{padding:7px 0 5px}.horas td span{display:inline-block;min-width:38px;padding:4px 7px 1px;border-radius:9px;text-align:center;font-weight:700;font-size:16.5px}.horas .ya{opacity:.42}.horas .sig{background:var(--yel);color:#1c1646;font-weight:900}
+.horas .nada{padding:18px 4px;font-weight:700;color:var(--mut)}.horas .pie{font-size:12px;font-weight:600;color:var(--mut);margin-top:16px;line-height:1.35}.horas .it{color:var(--fg)}
