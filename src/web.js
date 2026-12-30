@@ -70,14 +70,15 @@ const instalada = matchMedia('(display-mode: standalone)').matches || navigator.
 let ofrece = null, puerta = null;
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); ofrece = e; puerta?.pinta(); });
 addEventListener('appinstalled', () => puerta?.pinta(true));
-if (movil && !instalada) addEventListener('DOMContentLoaded', () => {
+const guardaSes = v => { try { if (v) sessionStorage.setItem('navegador', v); return sessionStorage.getItem('navegador'); } catch { return null; } };
+if (movil && !instalada && guardaSes() !== '1') addEventListener('DOMContentLoaded', () => {
   const d = document.createElement('section'); d.id = 'instala'; d.setAttribute('aria-label', 'Instalar BideBat');
   const pasos = l => `<ol>${l.map((t, i) => `<li><i>${i + 1}</i><span>${t}</span></li>`).join('')}</ol>`, comparte = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3.500M8 7l4-4 4 4M7 11H5v9.500h14V11h-2"/></svg>'.replaceAll('500', '5');
   const safari = ios && !/CriOS|FxiOS|EdgiOS|Instagram|FBAN|FBAV|Line\//.test(ua);
   puerta = { pinta(hecha) {
-    d.innerHTML = `<div class="card"><img src="/icono-192.png" width="96" height="96" alt=""><h2>${hecha ? 'Ya está instalada' : 'Instala BideBat'}</h2><p class="ad">${hecha ? 'Ábrela desde el icono de tu pantalla de inicio.' : 'Se queda en tu pantalla de inicio, como una app más.'}</p>${hecha ? '' : ios ? pasos([safari ? `Toca <b>Compartir</b> ${comparte}` : `Toca <b>Compartir</b> ${comparte}. Si no lo ves, abre esta página en Safari`, 'Elige <b>Añadir a pantalla de inicio</b>', 'Toca <b>Añadir</b> y abre BideBat desde su icono']) : ofrece ? '<button class="btn go" data-i="si">Instalar</button>' : pasos(['Abre el menú <b>⋮</b> del navegador', 'Elige <b>Instalar app</b> o <b>Añadir a pantalla de inicio</b>', 'Abre BideBat desde su icono'])}</div>`;
+    d.innerHTML = `<div class="card"><img src="/icono-192.png" width="96" height="96" alt=""><h2>${hecha ? 'Ya está instalada' : 'Instala BideBat'}</h2><p class="ad">${hecha ? 'Ábrela desde el icono de tu pantalla de inicio.' : 'Se queda en tu pantalla de inicio, como una app más.'}</p>${hecha ? '' : ios ? pasos([safari ? `Toca <b>Compartir</b> ${comparte}` : `Toca <b>Compartir</b> ${comparte}. Si no lo ves, abre esta página en Safari`, 'Elige <b>Añadir a pantalla de inicio</b>', 'Toca <b>Añadir</b> y abre BideBat desde su icono']) : ofrece ? '<button class="btn go" data-i="si">Instalar</button>' : pasos(['Abre el menú <b>⋮</b> del navegador', 'Elige <b>Instalar app</b> o <b>Añadir a pantalla de inicio</b>', 'Abre BideBat desde su icono'])}<button class="no" data-i="no">¿No funciona? Abrir en el navegador</button></div>`;
   } };
-  d.onclick = async e => { const a = e.target.closest('[data-i]')?.dataset.i; if (a === 'si' && ofrece) { const o = ofrece; ofrece = null; o.prompt(); const r = await o.userChoice; puerta?.pinta(r.outcome === 'accepted'); } };
+  d.onclick = async e => { const a = e.target.closest('[data-i]')?.dataset.i; if (a === 'no') { guardaSes('1'); d.remove(); puerta = null; } if (a === 'si' && ofrece) { const o = ofrece; ofrece = null; o.prompt(); const r = await o.userChoice; puerta?.pinta(r.outcome === 'accepted'); } };
   puerta.pinta(); document.body.append(d);
 });
 
