@@ -6,9 +6,6 @@ import { estaticos } from './estaticos.js';
 const REGLAS = [
   [/^opendata\.euskadi\.eus\/transport\/moveuskadi\/(dbus|euskotren|lurraldebus\/[a-z_]+)\/gtfsrt_[a-z_]+\.pb$/, 10],
   [/^opendata\.euskadi\.eus\/transport\/moveuskadi\/(dbus|euskotren|lurraldebus\/[a-z_]+)\/gtfs_[a-z_]+\.zip$/, 3600],
-  [/^api\.adsb\.lol\/v2\/hex\/[0-9a-f]{6}$/i, 15],
-  [/^api\.adsb\.lol\/v2\/point\/-?[\d.]+\/-?[\d.]+\/50$/, 15],
-  [/^api\.adsb\.lol\/v2\/point\/-?[\d.]+\/-?[\d.]+\/250$/, 40],
 ];
 export default {
   async fetch(pide, env, ctx) {

@@ -1,10 +1,10 @@
 # BideBat
 
-Bicis, buses, topos y aviones de San Sebastián en directo, en un mapa 3D. Es una web que se instala en Android y en iPhone como una app más. No es una app oficial.
+Bicis, buses y topos de San Sebastián en directo, en un mapa 3D. Es una web que se instala en Android y en iPhone como una app más. No es una app oficial.
 
 ## Publicarla (una vez, gratis)
 
-Necesita Cloudflare, porque Dbus, Euskotren y las fuentes de aviones no aceptan llamadas directas de una web.
+Necesita Cloudflare, porque los datos de Dbus y Euskotren no aceptan llamadas directas de una web.
 
 1. Crea una cuenta en <https://dash.cloudflare.com>.
 2. En **Workers & Pages**, crea una aplicación importando este repositorio de GitHub.
@@ -33,7 +33,6 @@ La sesión se guarda en una cookie que la página no puede leer. Dura 30 días d
 ## Lo que una web no puede hacer
 
 - La notificación de seguimiento se actualiza mientras el móvil mantiene viva la app. Al bloquearlo, Android la frena y el iPhone la para.
-- Los aviones usan adsb.lol, con un cupo diario pequeño: salen los de las zonas con más tráfico y se renuevan cada diez minutos.
 - No hay Actividad en directo ni Isla Dinámica.
 
 ## Carpetas
@@ -41,8 +40,7 @@ La sesión se guarda en una cookie que la página no puede leer. Dura 30 días d
 - `src/`: el código. `src/mapa/` es el mapa 3D ya compilado.
 - `public/`: lo que se publica. Se genera con `npm run build`.
 - `worker.js` y `bicis.js`: el servidor.
-- `datos/rutas.py`: actualiza las rutas de vuelo.
 
 ## Datos
 
-GBFS de las bicis de San Sebastián, Open Data Euskadi (Dbus, Euskotren y Lurraldebus), © colaboradores de OpenStreetMap, Natural Earth, Open-Meteo, [adsb.lol](https://adsb.lol) (ODbL), adsbdb y Virtual Radar Server.
+GBFS de las bicis de San Sebastián, Open Data Euskadi (Dbus, Euskotren y Lurraldebus), © colaboradores de OpenStreetMap y Open-Meteo.
