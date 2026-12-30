@@ -44,7 +44,8 @@ function encoge(q, d, sg) {
   for (let i = 0; i < n; i++) { const s = o[(i + 1) % n], v = (s[0] - o[i][0]) * L[i].dx + (s[1] - o[i][1]) * L[i].dz; if (v < Math.min(.6, L[i].l * .3)) return null; } return o;
 }
 
-window.BideBatCiudad = function ({ escena, edificios, alto, oscuro, foco, env, bajo, T, triangula, x0, z0, ancho, largo }) {
+import { vida } from './vida.js';
+window.BideBatCiudad = function ({ escena, edificios, alto, oscuro, foco, env, bajo, T, triangula, x0, z0, ancho, largo, calles, playas, aMundo }) {
   const datos = window.BideBatDatos || { e: {} }, trozos = Array.from({ length: 36 }, () => ({ P: [], N: [], K: [], U: [], M: [], I: [] })), centro = [-900, -650];
   edificios.forEach((b, n) => {
     const mx = (b.a + b.c) / 2, mz = (b.b + b.d) / 2, base = alto(mx, mz), q = b.q, rad = Math.hypot(b.c - b.a, b.d - b.b) * .38, R = azar(n), so = oscuro(mx, mz), t = trozos[Math.min(5, Math.max(0, (mz - z0) / largo * 6 | 0)) * 6 + Math.min(5, Math.max(0, (mx - x0) / ancho * 6 | 0))];
@@ -58,7 +59,7 @@ window.BideBatCiudad = function ({ escena, edificios, alto, oscuro, foco, env, b
   });
   const mat = new T.ShaderMaterial({ side: 2, uniforms: { uF: foco, amb: env.amb, night: env.night, snow: env.snow, pronto: env.pronto }, vertexShader: VS, fragmentShader: FS(bajo) });
   for (const t of trozos) if (t.P.length) { const g = new T.BufferGeometry(), f = (k, A, n, z) => g.setAttribute(k, new T.BufferAttribute(new A(t[z]), n, A !== Float32Array)); f('position', Float32Array, 3, 'P'); f('normal', Int8Array, 3, 'N'); f('col', Uint8Array, 4, 'K'); f('uv', Float32Array, 2, 'U'); f('mid', Float32Array, 3, 'M'); f('inf', Float32Array, 3, 'I'); g.computeBoundingSphere(); g.boundingSphere.radius += 90; escena.add(new T.Mesh(g, mat)); }
-  if (!bajo) tiendas({ escena, edificios, alto, foco, env, T });
+  window.BideBatT = T; if (!bajo) tiendas({ escena, edificios, alto, foco, env, T }); vida({ escena, edificios, calles, playas, suelo: alto, aMundo, env, bajo, T });
 };
 
 // --- tiendas: rótulo con su nombre, escaparate y toldo, solo alrededor de donde se mira
@@ -66,7 +67,7 @@ const COL = { f: '#13803c', s: '#1f7a3a', r: '#7a2230', c: '#6b4426', b: '#2b2b3
 function tiendas({ escena, edificios, alto, foco, env, T }) {
   let L = null, pide = false, ult = null, malla = null; const c = document.createElement('canvas'); c.width = 2048; c.height = 2048; const g = c.getContext('2d'), tex = new T.CanvasTexture(c); tex.anisotropy = 4;
   const mat = new T.ShaderMaterial({ side: 2, uniforms: { map: { value: tex }, uF: foco, amb: env.amb, night: env.night }, vertexShader: `${APLASTA} attribute vec3 mid; attribute vec4 tin; varying vec2 vU; varying vec4 vT; void main(){ vU=uv; vT=tin; vec3 p=position; float k=sq(mid); p.y=mix(p.y-60.,p.y,step(.92,k)); gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.); }`, fragmentShader: `uniform sampler2D map; uniform vec3 amb; uniform float night; varying vec2 vU; varying vec4 vT; void main(){ vec3 c; float e=0.; if(vT.a>.9){ c=texture2D(map,vU).rgb; e=.75; } else if(vT.a>.4){ c=mix(vT.rgb,vec3(.96,.95,.92),step(.5,fract(vU.x*4.))); c*=.7+.3*vU.y; } else { vec2 f=vU; float m=step(.03,f.x)*step(f.x,.97)*step(.05,f.y)*step(f.y,.95)*step(.012,abs(f.x-.68)); float cosa=step(f.y,.18+.22*fract(sin(floor(f.x*9.)*12.9+vT.r*40.)*437.5))*step(.12,fract(f.x*9.)); vec3 v=mix(vec3(.20,.24,.27),vec3(.52,.58,.60),f.y); v=mix(v,mix(vT.rgb,vec3(.85,.78,.66),.5),cosa*step(f.x,.66)); c=mix(vec3(.12),v,m); e=.6*m; c=mix(c,mix(vec3(1.,.88,.66),vT.rgb+.35,cosa*.6),night*m*.8); } gl_FragColor=vec4(mix(c*amb,c,max(night,.0)*e),1.); }` });
-  const carga = () => { if (L || pide) return; pide = true; fetch('/tiendas.json').then(r => r.ok ? r.json() : Promise.reject(new Error(r.status))).then(d => { L = d; ult = null; }).catch(e => { console.warn('Tiendas', e.message); setTimeout(() => { pide = false; }, 30000); }); };
+  const carga = () => { if (L || pide) return; pide = true; fetch('/tiendas.json').then(r => r.ok ? r.json() : Promise.reject(new Error(r.status))).then(d => { L = window.BideBatTiendas = d; ult = null; }).catch(e => { console.warn('Tiendas', e.message); setTimeout(() => { pide = false; }, 30000); }); };
   function monta(x, z) {
     const l = L.map(t => [Math.hypot(t[0] - x, t[1] - z), t]).filter(t => t[0] < 330).sort((a, b) => a[0] - b[0]).slice(0, MAX), P = [], U = [], M = [], K = []; g.textBaseline = 'middle'; g.textAlign = 'center';
     l.forEach(([, [tx, tz, a, w, b, tipo, nombre]], i) => {

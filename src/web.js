@@ -1,8 +1,10 @@
 // Lo que hace que la web sea una app: intermediario para los datos, instalación, y seguimiento con notificación.
 import { t as tr, eu, region, cambia } from './idioma.js';
 import { Viaje } from './viaje.js';
+import './ubicacion.js';
 import './bicis.js';
 import './edificios.js';
+import './ajustes.js';
 
 const ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), movil = ios || /Android/i.test(ua);
 

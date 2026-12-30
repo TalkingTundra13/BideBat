@@ -1,7 +1,7 @@
 import { region, t as tr } from './idioma.js';
 // Cuenta, escáner y desbloqueo. Aparece solo si el servidor lo tiene activado (ver bicis.js de la raíz).
 const guarda = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch { } }, esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-const X = '<svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg>'; let dentro = false, dueno = false, cerrada = false, hoja = null, camara = null, sitio = null, vigia;
+const X = '<svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg>'; let dentro = false, dueno = false, cerrada = false, hoja = null, camara = null, vigia;
 async function pide(r, d) { let x; try { x = await fetch('/b/' + r, d ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d) } : { cache: 'no-store' }); } catch { throw new Error(r === 'libera' ? 'No se sabe si se ha desbloqueado. Mira la bici y tu cuenta antes de volver a intentarlo.' : 'No hay conexión.'); } const j = await x.json().catch(() => ({})); if (x.status === 401) { dentro = false; rotula(); } if (!x.ok) throw Object.assign(new Error(j.error || 'Error ' + x.status), { llave: j.llave }); return j; }
 export const deQR = t => { t = String(t).trim(); const m = /[?&](?:code|qr|qrcode|bike|id)=([^&#]+)/i.exec(t); if (m) try { return decodeURIComponent(m[1]); } catch { return m[1]; } return /^[a-z][a-z0-9.+-]*:\/\//i.test(t) ? t.replace(/[?#].*$/, '').replace(/\/+$/, '').split('/').pop() : t; };
 // las fechas sin zona vienen en UTC
@@ -35,7 +35,7 @@ function confirma(c) {
 async function liberacion() {
   const h = abre('Código de liberación', '<p class="ad" data-t>Buscando la estación más cercana…</p>'), t = h.querySelector('[data-t]');
   try {
-    const p = sitio || await new Promise((si, no) => navigator.geolocation.getCurrentPosition(q => si([q.coords.latitude, q.coords.longitude]), () => no(new Error('Necesito tu ubicación para encontrar la estación.')), { enableHighAccuracy: true, timeout: 15000 }));
+    const p = window.BideBatUbi.ultima || await new Promise((si, no) => navigator.geolocation.getCurrentPosition(q => si([q.coords.latitude, q.coords.longitude]), () => no(new Error('Necesito tu ubicación para encontrar la estación.')), { enableHighAccuracy: true, timeout: 15000 }));
     const j = await (await fetch('https://sansebastian.publicbikesystem.net/ube/gbfs/v1/es/station_information')).json(), c = Math.cos(p[0] * Math.PI / 180), e = j.data.stations.reduce((a, b) => Math.hypot(b.lat - p[0], (b.lon - p[1]) * c) < Math.hypot(a.lat - p[0], (a.lon - p[1]) * c) ? b : a);
     if (hoja !== h) return; t.innerHTML = `La más cercana es <b>${esc(e.name)}</b>. ¿Pido el código para esa estación?`; const b = document.createElement('button'); b.className = 'btn go'; b.textContent = 'Pedir código'; t.after(b);
     b.onclick = async () => { b.disabled = true; try { const r = await pide('codigo', { estacion: String(e.station_id) }), f = fecha(r.caduca); b.remove(); t.innerHTML = `Escríbelo en el anclaje de <b>${esc(e.name)}</b>. Se usa una sola vez y empieza un alquiler de pago.<strong class="cod">${esc(r.codigo)}</strong><span></span>`; const s = t.querySelector('span'), i = setInterval(() => { if (hoja !== h) return clearInterval(i); const q = f ? Math.round((f - Date.now()) / 1000) : null; s.textContent = q === null ? '' : q > 0 ? `Caduca en ${Math.floor(q / 60)}:${String(q % 60).padStart(2, '0')}` : 'Código caducado'; }, 500); } catch (x) { if (!dentro) return entra(liberacion); b.disabled = false; falla(h, x); } };
@@ -52,9 +52,9 @@ function vigila() { clearInterval(vigia); if ('Notification' in window && Notifi
 const movil = /Android|iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 if (movil && guarda('bicis') !== '0') window.Bicis3D = { // con esto el mapa enseña sus botones de desbloquear, viaje y cuenta
   unlock: () => con(escanea), tab: n => n === 'cuenta' ? (dentro || dueno ? cuenta() : entra(cuenta)) : n === 'viaje' ? con(viaje) : open('https://www.dbizi.eus', '_blank', 'noopener'), tap: (la, lo) => open(`https://www.google.com/maps/search/?api=1&query=${la},${lo}`, '_blank', 'noopener'),
-  locate: () => sigueme(), ready: () => sigueme(), night() { }, pos: () => '',
+  locate: () => window.BideBatUbi.ir(), ready: () => sigueme(), night() { }, pos: () => '',
 };
-let ojo = null; function sigueme() { if (ojo !== null || !navigator.geolocation) return; ojo = navigator.geolocation.watchPosition(p => { sitio = [p.coords.latitude, p.coords.longitude]; window.oficial?.me?.(...sitio); }, () => { navigator.geolocation.clearWatch(ojo); ojo = null; }, { enableHighAccuracy: true, maximumAge: 15000 }); }
+const sigueme = () => window.BideBatUbi.arranca();
 let barra = null; function rotula() { if (barra) barra.firstChild.textContent = dentro || dueno ? 'Mi cuenta' : 'Iniciar sesión'; }
 function ponBarra() { barra = document.createElement('div'); barra.id = 'cuentas'; barra.innerHTML = '<button class="btn"></button><button class="btn go">Desbloquear bici</button>'; barra.firstChild.onclick = () => dentro || dueno ? cuenta() : entra(cuenta); barra.lastChild.onclick = () => con(escanea); document.body.append(barra); rotula(); }
 // panel del dueño: la web solo lo enseña; quien manda es el servidor

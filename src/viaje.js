@@ -26,3 +26,9 @@ export class Viaje {
     }
   }
 }
+/** Retraso de cada viaje según el aviso en directo: [id, { s: segundos, b: medianoche de su día }] */
+export function retrasos(b, N, tren) {
+  const o = [], f = campos(b), dias = new Map(N.active(Date.now() / 1000)); const base = [...N.active(Date.now() / 1000)][0]?.[1]; if (!base) return o; void dias;
+  for (const e of f[2] || []) { const u = dentro(campos(e), 3), v = dentro(u, 1), id = texto(v, 1), t = N.byId.get(id), l = (u[2] || []).map(campos); if (!t || !l.length) continue; if (!tren) { const h = l[0][3] ? dentro(l[0], 3) : dentro(l[0], 2); if (h[1]) o.push([id, { s: signo(h[1][0]), b: base }]); continue; }
+    for (const x of l) { const h = dentro(x, 2)[2]?.[0] || dentro(x, 3)[2]?.[0], k = t.pat.stops.indexOf(N.par[texto(x, 4)]); if (!h || k < 0) continue; const s = h - base - t.start - t.arr[k]; if (Math.abs(s) < 7200) o.push([id, { s, b: base }]); break; } } return o;
+}
