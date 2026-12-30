@@ -11,4 +11,4 @@ html,body{background:#5fd0f5}html.dark,.dark body{background:#17113a}html.negro,
 @media(orientation:portrait){html.ios-app{height:100vh}}
 .ios-app #sky,.ios-app #labels,.ios-app #pops,.ios-app #info,.ios-app #instala,.ios-app .hoja,.ios-app #mun,.ios-app #sheet{bottom:calc(0px - var(--falta,0px))}
 .ios-app #gl{height:calc(100% + var(--falta,0px))}
-.ios-app #dock,.ios-app #avp{bottom:calc(var(--b) + 12px - var(--falta,0px))}
+.ios-app #dock,.ios-app #avp{bottom:calc(var(--b) + 30px - var(--falta,0px))}.ios-app #mun .abajo{bottom:calc(var(--b) + 30px)}
