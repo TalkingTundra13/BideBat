@@ -4,9 +4,9 @@
   "type": "module",
   "scripts": {
     "build": "node construye.mjs",
-    "dev": "npm run build && wrangler dev",
-    "deploy": "npm run build && wrangler deploy",
-    "deploy:ligero": "wrangler deploy -c wrangler.ligero.jsonc --var REPO_VERSION:$(git rev-parse HEAD)"
+    "dev": "npm run build && wrangler pages dev",
+    "deploy": "npm run build && wrangler pages deploy",
+    "deploy:servidor": "wrangler deploy -c wrangler.worker.jsonc"
   },
   "devDependencies": {
     "@zxing/library": "^0.21.3",

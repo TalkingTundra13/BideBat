@@ -1,7 +1,7 @@
 // Cuenta y desbloqueo de bicis. Solo funciona si en Cloudflare existe el secreto BICIS_KEY.
 // La sesión viaja en una cookie HttpOnly: ni la página ni el repositorio ven la clave del servicio o el token.
 const AGENTE = 'bikes/5.50.0.2984 Mozilla/5.0 (Linux; Android 17; SM-S928B Build/CP2A.260605.016; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/159.0.8154.107 Mobile Safari/537.36';
-import { activa, cambia, esCorreoDueno, pruebaClave, estado, pase, vale } from './control.js';
+import { activa, cambia, esCorreoDueno, intento, pruebaClave, estado, pase, vale } from './control.js';
 const LIBERA = '/ube/mobile/v2/member/unlock-bike';
 const MES = 2592000, SES = '__Host-bb', DISP = '__Host-bbd', DUENO = '__Host-bbo', LLAVE = '__Host-bbl', CERRADA = 'BideBat está en mantenimiento. Vuelve en un rato.', cab = { 'Cache-Control': 'no-store', 'Content-Type': 'application/json; charset=utf-8', 'X-Content-Type-Options': 'nosniff' };
 const di = (o, status = 200, cookies = []) => { const h = new Headers(cab); for (const c of cookies) h.append('Set-Cookie', c); return new Response(JSON.stringify(o), { status, headers: h }); };
@@ -39,7 +39,7 @@ export async function bicis(pide, env, ruta) {
   const llama = async (camino, { metodo = 'GET', cuerpo, extra = {} } = {}) => { const r = await fetch(base + camino, { method: metodo, redirect: 'manual', signal: AbortSignal.timeout(20000), body: cuerpo && JSON.stringify(cuerpo), headers: { 'x-api-key': env.BICIS_KEY, Accept: 'application/json', 'Accept-Language': 'es', 'User-Agent': AGENTE, 'Device-Id': disp, ...(cuerpo ? { 'Content-Type': 'application/json' } : {}), ...(token ? { 'x-auth-token': token } : {}), ...extra } }); const t = await r.text(); let j = null; try { j = JSON.parse(t); } catch { } return { ok: r.ok, n: r.status, j, t, h: r.headers }; };
   const caduca = () => mal('La sesión ha caducado. Vuelve a entrar.', 401, [galleta(SES, '', 0)]);
   try {
-    if ((ruta === 'entra' || ruta === 'activa') && env.LIMITE && !(await env.LIMITE.limit({ key: 'entra:' + (pide.headers.get('CF-Connecting-IP') || '') })).success) return mal('Demasiados intentos. Espera un minuto.', 429);
+    if ((ruta === 'entra' || ruta === 'activa') && !await intento(env, pide.headers.get('CF-Connecting-IP') || '')) return mal('Demasiados intentos. Espera un minuto.', 429);
     if (ruta === 'activa') { const m = await activa(env, s('codigo'), s('correo'), typeof d.clave === 'string' ? d.clave.slice(0, 200) : ''); return m ? mal(m, 403) : di({ ok: true }); }
     if (ruta === 'entra') {
       const clave = typeof d.clave === 'string' ? d.clave.slice(0, 200) : ''; if (!s('correo') || !clave) return mal('Faltan el correo o la contraseña.');

@@ -12,6 +12,10 @@ export class Control extends DurableObject {
     const g = this.ctx.storage, f = (await g.get('f')) || { n: 0, hasta: 0 }; if (f.hasta > Date.now()) return 'bloqueo'; const c = await g.get('c'); if (c && c === h) { if (f.n) await g.delete('f'); return 'bien'; }
     const n = f.n + 1; await g.put('f', n >= 15 ? { n: 0, hasta: Date.now() + 9e5 } : { n, hasta: 0 }); return 'mal';
   }
+  intento(ip) { // 5 por minuto y dirección
+    const t = Date.now(); this.l ??= new Map(); if (this.l.size > 5000) this.l.clear();
+    const a = (this.l.get(ip) || []).filter(x => t - x < 60000); a.push(t); this.l.set(ip, a); return a.length <= 5;
+  }
   async correo() { return (await this.ctx.storage.get('o')) || ''; }
   async activa(codigo, h, o) { const g = this.ctx.storage; if (await g.get('u') === codigo) return false; await g.put({ u: codigo, c: h, o }); await g.delete('f'); await this.cambia({}, 'Cuenta del dueño activada'); return true; }
 }
@@ -21,6 +25,7 @@ export async function estado(env) { if (!env.CONTROL) return BASE; if (memo && D
 export async function cambia(env, c, que) { memo = await objeto(env).cambia(c, que); memoEn = Date.now(); return memo; }
 async function firma(env, t) { const k = await crypto.subtle.importKey('raw', cod.encode(env.ADMIN_SECRETO), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']); return hex(await crypto.subtle.sign('HMAC', k, cod.encode(t))); }
 const igual = (a, b) => { if (a.length !== b.length) return false; let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i); return d === 0; };
+export const intento = (env, ip) => env.CONTROL ? objeto(env).intento(ip) : true;
 export const hayDueno = env => !!env.CONTROL && (env.ADMIN_SECRETO || '').length >= 32;
 async function huellaClave(env, clave) { const k = await crypto.subtle.importKey('raw', cod.encode(clave), 'PBKDF2', false, ['deriveBits']); return firma(env, 'clave:' + hex(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: cod.encode(env.ADMIN_SECRETO), iterations: 10000 }, k, 256))); }
 export const pruebaClave = async (env, clave) => objeto(env).prueba(await huellaClave(env, clave));

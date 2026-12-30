@@ -1,9 +1,6 @@
 {
   "name": "bidebat",
-  "main": "worker.js",
+  "pages_build_output_dir": "./public",
   "compatibility_date": "2026-01-01",
-  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": true },
-  "durable_objects": { "bindings": [{ "name": "CONTROL", "class_name": "Control" }] },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Dueno"] }, { "tag": "v2", "deleted_classes": ["Dueno"] }, { "tag": "v3", "new_sqlite_classes": ["Control"] }],
-  "ratelimits": [{ "name": "LIMITE", "namespace_id": "7301", "simple": { "limit": 5, "period": 60 } }]
+  "durable_objects": { "bindings": [{ "name": "CONTROL", "class_name": "Control", "script_name": "bidebat" }] }
 }
