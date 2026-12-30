@@ -1,5 +1,5 @@
 // Seguimiento con notificación en directo: habla con web.js. Sirve para buses y trenes.
-import { $ } from './comun.js';
+import { $, tr } from './comun.js';
 
 const nativo = window.DirectoNativo;
 export const hay = !!nativo;
@@ -16,7 +16,7 @@ export function vigilaFicha(M) {
   const pon = () => {
     const e = elegido(), fila = e && dock.querySelector('.two'); let b = dock.querySelector('[data-directo]'); if (!fila) return b?.remove();
     if (!b) { b = document.createElement('button'); b.className = 'btn go'; b.dataset.directo = ''; b.style.cssText = 'width:100%;min-height:50px;margin-top:11px;font-size:16px'; fila.after(b); }
-    const t = siguiendo() === e[0].kind + ':' + e[1].tr.id ? 'Quitar la notificación' : 'Notificación en directo'; if (b.textContent !== t) b.textContent = t;
+    const t = tr(siguiendo() === e[0].kind + ':' + e[1].tr.id ? 'Quitar la notificación' : 'Notificación en directo'); if (b.textContent !== t) b.textContent = t;
   };
   new MutationObserver(pon).observe(dock, { childList: true, subtree: true }); setInterval(pon, 1000);
   dock.addEventListener('click', x => { if (!x.target.closest('[data-directo]')) return; x.stopPropagation(); const e = elegido(); if (!e) return; const c = e[0].kind + ':' + e[1].tr.id; if (siguiendo() === c) nativo.deja(); else { nativo.sigue(JSON.stringify(deViaje(...e))); M.nota('Te lo cuento en la notificación'); } setTimeout(pon, 400); }, true);

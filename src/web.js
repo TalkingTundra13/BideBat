@@ -1,6 +1,8 @@
 // Lo que hace que la web sea una app: intermediario para los datos, instalación, y seguimiento con notificación.
+import { t as tr, eu, region, cambia } from './idioma.js';
 import { Viaje } from './viaje.js';
 import './bicis.js';
+import './edificios.js';
 
 const ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), movil = ios || /Android/i.test(ua);
 
@@ -10,18 +12,18 @@ window.fetch = (q, o) => { const u = String(q?.url || q); for (const h of HOSTS)
 
 // --- seguimiento: la notificación se va actualizando mientras el móvil deje viva la app
 const guarda = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch { } };
-const hora = new Intl.DateTimeFormat('es-ES', { timeZone: 'Europe/Madrid', hour: '2-digit', minute: '2-digit' });
+const hora = new Intl.DateTimeFormat(region, { timeZone: 'Europe/Madrid', hour: '2-digit', minute: '2-digit' });
 let clave = '', pendiente = '', viaje = null, reloj, turno = 0, leido = 0, previa = '';
-const titulo = () => `${viaje.linea} · Hacia ${viaje.hacia}`;
+const titulo = () => tr(`${viaje.linea} · Hacia ${viaje.hacia}`);
 async function avisa(t, cuerpo, fin) {
   if (!('Notification' in window) || Notification.permission !== 'granted') return; const s = t + '\n' + cuerpo; if (s === previa && !fin) return; previa = s;
-  const r = await navigator.serviceWorker?.ready; await r?.showNotification(t, { body: cuerpo, tag: fin ? 'directo-fin' : 'directo', silent: !fin, renotify: false, icon: '/icono-192.png', data: { clave }, ...(fin ? {} : { actions: [{ action: 'deja', title: 'Dejar de seguir' }] }) });
+  const r = await navigator.serviceWorker?.ready; await r?.showNotification(t, { body: cuerpo, tag: fin ? 'directo-fin' : 'directo', silent: !fin, renotify: false, icon: '/icono-192.png', data: { clave }, ...(fin ? {} : { actions: [{ action: 'deja', title: tr('Dejar de seguir') }] }) });
 }
 const limpia = async () => { const r = await navigator.serviceWorker?.ready; for (const n of await r?.getNotifications?.({ tag: 'directo' }) || []) n.close(); };
 function cuentaViaje() {
   const t = Date.now() / 1000, k = viaje.siguiente(t), n = viaje.paradas.length - 1, m = Math.round((viaje.horas[k] - t) / 60), r = Math.trunc(viaje.retraso / 60);
   const cuando = !viaje.vivo(t) ? 'Según el horario' : r >= 1 ? `${r} min de retraso` : r <= -1 ? `${-r} min de adelanto` : 'En hora';
-  return `${k === 0 ? 'Sale de' : k === n ? 'Última parada:' : 'Próxima parada:'} ${viaje.paradas[k]}, ${m < 1 ? 'ahora' : `en ${m} min`}\n${k === n ? '' : `Llega a ${viaje.paradas[n]} a las ${hora.format(viaje.horas[n] * 1000)} · `}${cuando}`;
+  return tr(`${k === 0 ? 'Sale de' : k === n ? 'Última parada:' : 'Próxima parada:'} ${viaje.paradas[k]}, ${m < 1 ? 'ahora' : `en ${m} min`}\n${k === n ? '' : `Llega a ${viaje.paradas[n]} a las ${hora.format(viaje.horas[n] * 1000)} · `}${cuando}`);
 }
 async function vuelta() {
   clearTimeout(reloj); const mio = turno; if (!clave) return; const espera = 10e3;
@@ -29,7 +31,7 @@ async function vuelta() {
     if (Date.now() - leido > (viaje.tren ? 59e3 : 29e3)) { leido = Date.now(); const v = viaje, r = await fetch(v.url + '?t=' + leido, { signal: AbortSignal.timeout(15e3) }); if (!r.ok) throw new Error(r.status); const b = new Uint8Array(await r.arrayBuffer()); if (mio !== turno) return; viaje.lee(b); }
   } catch (e) { console.warn('Seguimiento', e.message); }
   if (mio !== turno) return;
-  if (viaje.siguiente() < 0) return acaba('Ha llegado al final: ' + viaje.paradas.at(-1));
+  if (viaje.siguiente() < 0) return acaba(tr('Ha llegado al final: ' + viaje.paradas.at(-1)));
   avisa(titulo(), cuentaViaje()).catch(e => console.warn('Notificación', e.message)); reloj = setTimeout(vuelta, espera);
 }
 function acaba(que) { const t = titulo(); avisa(t, que, true).catch(() => { }); deja(); }
@@ -64,9 +66,9 @@ if (movil && !instalada && guardaSes() !== '1') addEventListener('DOMContentLoad
   const pasos = l => `<ol>${l.map((t, i) => `<li><i>${i + 1}</i><span>${t}</span></li>`).join('')}</ol>`, comparte = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3.500M8 7l4-4 4 4M7 11H5v9.500h14V11h-2"/></svg>'.replaceAll('500', '5');
   const safari = ios && !/CriOS|FxiOS|EdgiOS|Instagram|FBAN|FBAV|Line\//.test(ua);
   puerta = { pinta(hecha) {
-    d.innerHTML = `<div class="card"><img src="/icono-192.png" width="96" height="96" alt=""><h2>${hecha ? 'Ya está instalada' : 'Instala BideBat'}</h2><p class="ad">${hecha ? 'Ábrela desde el icono de tu pantalla de inicio.' : 'Se queda en tu pantalla de inicio, como una app más.'}</p>${hecha ? '' : ios ? pasos([safari ? `Toca <b>Compartir</b> ${comparte}` : `Toca <b>Compartir</b> ${comparte}. Si no lo ves, abre esta página en Safari`, 'Elige <b>Añadir a pantalla de inicio</b>', 'Toca <b>Añadir</b> y abre BideBat desde su icono']) : ofrece ? '<button class="btn go" data-i="si">Instalar</button>' : pasos(['Abre el menú <b>⋮</b> del navegador', 'Elige <b>Instalar app</b> o <b>Añadir a pantalla de inicio</b>', 'Abre BideBat desde su icono'])}<button class="no" data-i="no">¿No funciona? Abrir en el navegador</button></div>`;
+    d.innerHTML = `<div class="card"><img src="/icono-192.png" width="96" height="96" alt=""><h2>${hecha ? 'Ya está instalada' : 'Instala BideBat'}</h2><p class="ad">${hecha ? 'Ábrela desde el icono de tu pantalla de inicio.' : 'Se queda en tu pantalla de inicio, como una app más.'}</p>${hecha ? '' : ios ? pasos([safari ? `Toca <b>Compartir</b> ${comparte}` : `Toca <b>Compartir</b> ${comparte}. Si no lo ves, abre esta página en Safari`, 'Elige <b>Añadir a pantalla de inicio</b>', 'Toca <b>Añadir</b> y abre BideBat desde su icono']) : ofrece ? '<button class="btn go" data-i="si">Instalar</button>' : pasos(['Abre el menú <b>⋮</b> del navegador', 'Elige <b>Instalar app</b> o <b>Añadir a pantalla de inicio</b>', 'Abre BideBat desde su icono'])}<button class="no" data-i="no">¿No funciona? Abrir en el navegador</button><button class="no" data-i="idioma">${eu ? 'Castellano' : 'Euskara'}</button></div>`;
   } };
-  d.onclick = async e => { const a = e.target.closest('[data-i]')?.dataset.i; if (a === 'no') { guardaSes('1'); d.remove(); puerta = null; } if (a === 'si' && ofrece) { const o = ofrece; ofrece = null; o.prompt(); const r = await o.userChoice; puerta?.pinta(r.outcome === 'accepted'); } };
+  d.onclick = async e => { const a = e.target.closest('[data-i]')?.dataset.i; if (a === 'idioma') cambia(); if (a === 'no') { guardaSes('1'); d.remove(); puerta = null; } if (a === 'si' && ofrece) { const o = ofrece; ofrece = null; o.prompt(); const r = await o.userChoice; puerta?.pinta(r.outcome === 'accepted'); } };
   puerta.pinta(); document.body.append(d);
 });
 

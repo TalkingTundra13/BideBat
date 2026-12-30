@@ -1,10 +1,10 @@
 // Todos los horarios: el día entero de cada parada y de cada línea, de los GTFS que el mapa ya descarga.
-import { $, esc, X } from './comun.js';
+import { $, esc, X, tr, region } from './comun.js';
 const plano = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(), dos = n => String(n).padStart(2, '0');
 const chapa = r => `<em class="lin" style="--c:${esc(r.color)};--k:${esc(r.ink)}">${esc(r.n)}</em>`;
 const hoy = (d = 0) => { const f = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid', year: 'numeric', month: '2-digit', day: '2-digit' }).format(Date.now()), t = new Date(f + 'T12:00:00Z'); t.setUTCDate(t.getUTCDate() + d); return t.toISOString().slice(0, 10).replaceAll('-', ''); };
 const minutoAhora = () => { const [h, m] = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Madrid', hour: '2-digit', minute: '2-digit' }).format(Date.now()).split(':'); return +h * 60 + +m; };
-const rotulo = (k, i) => i === 0 ? 'Hoy' : i === 1 ? 'Mañana' : new Intl.DateTimeFormat('es-ES', { timeZone: 'UTC', weekday: 'short', day: 'numeric' }).format(new Date(`${k.slice(0, 4)}-${k.slice(4, 6)}-${k.slice(6)}T12:00:00Z`));
+const rotulo = (k, i) => i === 0 ? 'Hoy' : i === 1 ? 'Mañana' : window.Idioma?.eu ? `${['ig.', 'al.', 'ar.', 'az.', 'og.', 'or.', 'lr.'][new Date(`${k.slice(0, 4)}-${k.slice(4, 6)}-${k.slice(6)}T12:00:00Z`).getUTCDay()]} ${+k.slice(6)}` : new Intl.DateTimeFormat(region, { timeZone: 'UTC', weekday: 'short', day: 'numeric' }).format(new Date(`${k.slice(0, 4)}-${k.slice(4, 6)}-${k.slice(6)}T12:00:00Z`));
 
 // minutos desde medianoche a los que sale de una parada; pasadas las 24:00 siguen siendo del mismo día de servicio
 export function salidas(N, dia, pats, parada) {
@@ -26,8 +26,8 @@ async function bajaTren() {
   return new Promise((si, no) => { const w = new Worker('/trenes.js'); w.onmessage = e => { w.terminate(); e.data.d ? si(e.data.d) : no(new Error(e.data.error)); }; w.onerror = e => { w.terminate(); no(new Error(e.message || 'trenes.js')); }; w.postMessage(b, [b]); });
 }
 function monta(d, base) { // mismos nombres que en el mapa, y las líneas de San Sebastián delante
-  const nom = new Map(); for (const l of [base.stops, base.routes]) for (const x of l) if (x.orig) nom.set(x.orig, x.name); for (const p of base.pats) if (p.orig) nom.set(p.orig, p.head); const pon = s => nom.get(s) || s, de = new Map(base.stops.map(s => [s.id, s.name])), rs = new Map(base.routes.map(r => [r.id, r]));
-  const stops = d.stops.map(([id, n], i) => ({ i, id, name: de.get(id) || pon(n), pats: [] })), routes = d.routes.map(([id, n, name, color, ink], i) => { const r = rs.get(id); return { i, id, n, name: r?.name || pon(name), color: r?.color || color || '#5b4b8a', ink: r?.ink || (ink && ink.toUpperCase() !== '#FFFFFF' ? '#1c1646' : '#fff'), casa: !!r, pats: [] }; });
+  const nom = new Map(); for (const l of [base.stops, base.routes]) for (const x of l) if (x.orig) nom.set(x.orig, x.name); for (const p of base.pats) if (p.orig) nom.set(p.orig, p.head); const pon = s => nom.get(s) || window.Idioma.nombre(s), de = new Map(base.stops.map(s => [s.id, s.name])), rs = new Map(base.routes.map(r => [r.id, r]));
+  const stops = d.stops.map(([id, n], i) => ({ i, id, name: de.get(id) || pon(n), orig: n, pats: [] })), routes = d.routes.map(([id, n, name, color, ink], i) => { const r = rs.get(id); return { i, id, n, name: r?.name || pon(name), orig: name, color: r?.color || color || '#5b4b8a', ink: r?.ink || (ink && ink.toUpperCase() !== '#FFFFFF' ? '#1c1646' : '#fff'), casa: !!r, pats: [] }; });
   for (const [r, h, q, g] of d.pats) { const p = { route: routes[r], head: pon(h), stops: q, groups: Object.entries(g).map(([s, v]) => ({ s: +s, trips: v.map(([start, times]) => ({ start, times })) })) }; routes[r].pats.push(p); q.forEach((x, k) => stops[x].pats.push([p, k])); }
   const sorted = [...routes].sort((a, b) => b.casa - a.casa || a.n.localeCompare(b.n, 'es', { numeric: true })); sorted.forEach((r, o) => { r.o = o; }); return { stops, routes, sorted, days: d.dias };
 }
@@ -51,7 +51,7 @@ export function horarios(M) {
     const y = hoja.scrollTop, x = hoja.querySelector('.dias')?.scrollLeft || 0; hoja.firstChild.innerHTML = `${pila.length ? '<button class="atras" data-atras>‹ Volver</button>' : ''}<button class="x" data-cierra aria-label="Cerrar">${X}</button><h2>${vista.t === 'linea' ? t : esc(t)}</h2><p class="ad">${esc(s)}</p>${c}${m.rail && n === m.N ? `<p class="ad">${malTren ? 'No he podido cargar las líneas de fuera de San Sebastián.' : 'Cargando también las líneas de fuera de San Sebastián…'}</p>` : ''}<p class="pie">Horas programadas de ${esc(m.w.by)}, de Open Data Euskadi. No incluyen retrasos.</p>`; if (!vista.t) resultados(); hoja.scrollTop = arriba ? 0 : y; const d = hoja.querySelector('.dias'); if (d) d.scrollLeft = x;
   }
   function resultados() {
-    const m = M.modo(), n = datos(m), q = plano(vista.q || '').trim(), r = n.sorted.filter(l => l.pats.length && (!q || plano([l.n, l.name, ...l.pats.map(p => p.head)].join(' ')).includes(q))), p = q ? n.stops.filter(a => a.pats.length && plano(`${a.name} ${a.town || ''} ${a.id}`).includes(q)).sort((a, b) => a.name.localeCompare(b.name, 'es')).slice(0, 60) : [];
+    const m = M.modo(), n = datos(m), q = plano(vista.q || '').trim(), r = n.sorted.filter(l => l.pats.length && (!q || plano([l.n, l.name, l.orig || '', ...l.pats.map(p => p.head)].join(' ')).includes(q))), p = q ? n.stops.filter(a => a.pats.length && plano(`${a.name} ${a.orig || ''} ${a.town || ''} ${a.id}`).includes(q)).sort((a, b) => a.name.localeCompare(b.name, 'es')).slice(0, 60) : [];
     hoja.querySelector('.res').innerHTML = r.map((l, i) => `${l.casa === false && (!i || r[i - 1].casa) ? '<h3>Resto de Euskadi</h3>' : ''}<button class="it" data-l="${esc(l.id)}">${chapa(l)}<span>${esc(l.name)}</span></button>`).join('') + p.map(a => `<button class="it" data-p="${esc(a.id)}"><span>${esc(a.name)}<small>${esc(a.town || (m.rail ? 'Estación' : 'Parada'))}</small></span></button>`).join('') || '<p class="nada">No encuentro nada con ese nombre.</p>';
   }
   function toca(e) {
@@ -62,7 +62,7 @@ export function horarios(M) {
   const dock = $('#dock'), pon = () => {
     const m = M.modo(), c = dock.querySelector('.card:last-of-type'); let b = dock.querySelector('[data-horarios]'); if (!m?.ready || !c) return b?.remove();
     if (!b) { b = document.createElement('button'); b.className = 'btn'; b.dataset.horarios = ''; b.style.cssText = 'width:100%;min-height:48px;margin-top:11px;font-size:16px'; c.append(b); }
-    const s = m.sel?.type, t = s === 'stop' ? 'Todos los horarios de aquí' : s ? 'Todos los horarios de la línea' : 'Todos los horarios'; if (b.textContent !== t) b.textContent = t;
+    const s = m.sel?.type, t = tr(s === 'stop' ? 'Todos los horarios de aquí' : s ? 'Todos los horarios de la línea' : 'Todos los horarios'); if (b.textContent !== t) b.textContent = t;
   };
   new MutationObserver(pon).observe(dock, { childList: true, subtree: true }); setInterval(pon, 1500);
   dock.addEventListener('click', e => { if (!e.target.closest('[data-horarios]')) return; e.stopPropagation(); const l = M.modo()?.sel; if (!l) return abre({ t: '' }); if (l.type === 'stop') return abre({ t: 'parada', id: l.t.id }); if (l.type === 'line') return abre({ t: 'linea', id: l.route.id }); const b = l.s.b; abre({ t: 'linea', id: b.route.id, h: b.tr?.pat.head }); }, true);
