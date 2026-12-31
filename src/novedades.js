@@ -1,6 +1,13 @@
 // Historial de cambios. Al publicar algo que se note, se añade arriba. beta: 1 → solo se cuenta a quien usa la interfaz nueva.
 const L = [
   ['31 de diciembre', [
+    ['Nochevieja en el Kursaal', 'Cuenta atrás, fuegos hasta las seis y toda la ciudad de fiesta. Se puede ensayar en Ajustes.', 1],
+    ['Anoeta, por dentro y por fuera', 'Gradas, césped, marcadores y su piel iluminada.', 1],
+    ['Menos tirones', 'Abre antes y se adapta a tu pantalla.', 0],
+    ['Un Kursaal de verdad', 'Los dos cubos de vidrio, su terraza y su luz de noche.', 1],
+    ['Gente más grande', 'Y quien coge una bici de verdad es uno más.', 1],
+    ['La interfaz se mueve', 'Desliza la ficha a los lados para cambiar de modo y tira de las ventanas hacia abajo para cerrarlas.', 1],
+    ['Gente nueva', 'Muñecos cabezones que saludan, bailan, tropiezan y se hacen selfis.', 1],
     ['Arreglos en el ordenador', 'El aviso de actualización y la lista de la izquierda.', 0],
     ['Interfaz nueva', 'Estilo cartoon minimalista, pestañas abajo y un solo menú.', 1],
     ['Novedades', 'Esta lista, con todo lo que va cambiando.', 0],

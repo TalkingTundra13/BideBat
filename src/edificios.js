@@ -46,10 +46,13 @@ function encoge(q, d, sg) {
 
 import { interiores } from './interior.js';
 import { vida } from './vida.js';
+import { kursaal, esKursaal } from './kursaal.js';
+import { anoeta, esAnoeta } from './anoeta.js';
 const liso = document.documentElement.classList.contains('r2'); // la interfaz nueva lleva tejados más lisos
 window.BideBatCiudad = function ({ escena, edificios, alto, oscuro, foco, env, bajo, T, triangula, x0, z0, ancho, largo, calles, playas, aMundo, detalle, cota, pueblos }) {
   const datos = window.BideBatDatos || { e: {} }, trozos = Array.from({ length: 36 }, () => ({ P: [], N: [], K: [], U: [], M: [], I: [] })), centro = [-900, -650];
   edificios.forEach((b, n) => {
+    if (liso && (esKursaal((b.a + b.c) / 2, (b.b + b.d) / 2) || esAnoeta((b.a + b.c) / 2, (b.b + b.d) / 2))) { b.k = 1; return; } // el Kursaal y Anoeta se construyen aparte
     const mx = (b.a + b.c) / 2, mz = (b.b + b.d) / 2, base = alto(mx, mz), q = b.q, rad = Math.hypot(b.c - b.a, b.d - b.b) * .38, R = azar(n), so = oscuro(mx, mz), t = trozos[Math.min(5, Math.max(0, (mz - z0) / largo * 6 | 0)) * 6 + Math.min(5, Math.max(0, (mx - x0) / ancho * 6 | 0))];
     const [hO, cO, fO, tO] = datos.e[n] || [], h = hO || b.h, ens = Math.hypot(mx - centro[0], mz - centro[1]) < 1250, S = area(q), sg = S > 0 ? 1 : -1, m2 = Math.abs(S), pal = ens ? MURO_CENTRO : MURO;
     const muro = rgb(cO || (b.k === 1 ? '#c9dde2' : b.k === 2 ? '#cdb893' : b.k === 3 ? '#d5d2ca' : pal[R * pal.length | 0])), plano = fO === 'flat' || b.k === 1 || (b.k === 3 && m2 > 700) || m2 > 2600 || h < 3.2, teja = rgb(tO || (plano || m2 > 1500 ? AZOTEA[R * 89 % 6 | 0] : ens && R > .62 ? PIZARRA[R * 97 % 3 | 0] : TEJA[R * 97 % 4 | 0]));
@@ -63,6 +66,7 @@ window.BideBatCiudad = function ({ escena, edificios, alto, oscuro, foco, env, b
   for (const t of trozos) if (t.P.length) { const g = new T.BufferGeometry(), f = (k, A, n, z) => g.setAttribute(k, new T.BufferAttribute(new A(t[z]), n, A !== Float32Array)); f('position', Float32Array, 3, 'P'); f('normal', Int8Array, 3, 'N'); f('col', Uint8Array, 4, 'K'); f('uv', Float32Array, 2, 'U'); f('mid', Float32Array, 3, 'M'); f('inf', Float32Array, 3, 'I'); g.computeBoundingSphere(); g.boundingSphere.radius += 90; escena.add(new T.Mesh(g, mat)); }
   window.BideBatT = T; if (!bajo) tiendas({ escena, edificios, alto, foco, env, T }); const dentro = (q, x, z) => { let c = false; for (let i = 0, j = q.length - 1; i < q.length; j = i++) if ((q[i][1] > z) !== (q[j][1] > z) && x < (q[j][0] - q[i][0]) * (z - q[i][1]) / (q[j][1] - q[i][1]) + q[i][0]) c = !c; return c; }, casas = interiores({ escena, edificios, alto, env, T, bajo, abiertos, foco, dentro, triangula });
   vida({ interior: casas, escena, edificios, calles, playas, suelo: alto, aMundo, env, bajo, T, detalle, cota, pueblos });
+  if (liso) { kursaal({ escena, alto, env, T, triangula, bajo, foco }); anoeta({ escena, alto, env, T, bajo }); }
 };
 
 // --- tiendas: rótulo con su nombre, escaparate y toldo, solo alrededor de donde se mira
