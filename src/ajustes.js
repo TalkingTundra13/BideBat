@@ -1,5 +1,6 @@
 // Ajustes: tamaño de la interfaz, esconderla, idioma, tema y cuánta vida tiene la ciudad. Recoge botones que antes estaban sueltos en el mapa.
-import { eu, cambia } from './idioma.js';
+import { animaBici } from './anima.js';
+import { eu, cambia, t as tr } from './idioma.js';
 const lee = (k, d) => { try { return localStorage.getItem(k) ?? d; } catch { return d; } }, pon = (k, v) => { try { localStorage.setItem(k, v); } catch { } }, R = document.documentElement, $ = s => document.querySelector(s), amb = window.Ambiente.est;
 const X = '<svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg>', OJO = '<svg viewBox="0 0 24 24"><path d="M2.5 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="2.800"/></svg>'.replaceAll('500', '5').replaceAll('800', '8');
 const talla = v => { v = Math.max(.55, Math.min(1.15, +v || .8)); R.style.setProperty('--ui', v); return v; }; let ui = talla(lee('ui', .8));
@@ -17,10 +18,11 @@ function abre() {
 ${amb.hora || amb.tiempo || amb.fiesta ? '<button class="btn w" data-normal>Volver a la normalidad</button>' : ''}
 <h3>Tema</h3>${op('tema', [['Claro', 0], ['Oscuro', 1], ['Negro', 2]], tema())}
 <h3>Vida en la ciudad</h3><p class="ad">Gente, coches y bicis inventados, para dar ambiente.</p>${op('vida', [['Nada', 0], ['Poca', .4], ['Mucha', 1]], lee('vida', 1))}
+<h3>Ver las animaciones de la bici</h3><div class="ops"><button data-anima="suelta">Desbloquear</button><button data-anima="devuelta">Devolver</button></div>
 <h3>Rendimiento</h3>${op('bajo', [['Completo', 0], ['Bajos recursos', 1]], R.classList.contains('low') ? 1 : 0)}</div>`; }; pinta();
   const repinta = () => { const y = h.scrollTop; pinta(); h.scrollTop = y; };
   h.addEventListener('input', e => { if (e.target.type === 'range') { ui = talla(e.target.value / 100); pon('ui', ui); h.querySelector('output').textContent = Math.round(ui * 100) + ' %'; h.classList.add('mide'); } }); h.addEventListener('change', () => h.classList.remove('mide'));
-  h.addEventListener('click', e => { if (e.target === h || e.target.closest('[data-x]')) return h.remove(); if (e.target.closest('[data-oculta]')) { h.remove(); return esconde(true); } if (e.target.closest('[data-normal]')) { for (const k of ['hora', 'tiempo', 'fiesta']) window.Ambiente.pon(k, ''); return repinta(); } const b = e.target.closest('.ops button'); if (!b) return; if (b.parentElement.dataset.g in amb) { window.Ambiente.pon(b.parentElement.dataset.g, b.dataset.v); return repinta(); } const g = b.parentElement.dataset.g, v = +b.dataset.v;
+  h.addEventListener('click', e => { if (e.target === h || e.target.closest('[data-x]')) return h.remove(); if (e.target.closest('[data-oculta]')) { h.remove(); return esconde(true); } const an = e.target.closest('[data-anima]')?.dataset.anima; if (an) return void animaBici(an, tr('Es solo una muestra: no se ha alquilado nada.')); if (e.target.closest('[data-normal]')) { for (const k of ['hora', 'tiempo', 'fiesta']) window.Ambiente.pon(k, ''); return repinta(); } const b = e.target.closest('.ops button'); if (!b) return; if (b.parentElement.dataset.g in amb) { window.Ambiente.pon(b.parentElement.dataset.g, b.dataset.v); return repinta(); } const g = b.parentElement.dataset.g, v = +b.dataset.v;
     if (g === 'idioma' && !!v !== eu) cambia(); if (g === 'tema') { for (let n = 0; n < 3 && tema() !== v; n++) $('#bDark').click(); pinta(); } if (g === 'vida') { pon('vida', v); dispatchEvent(new Event('vida')); pinta(); } if (g === 'bajo' && (R.classList.contains('low') ? 1 : 0) !== v) $('#bLow').click(); });
   document.body.append(h);
 }
