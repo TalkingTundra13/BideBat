@@ -3,14 +3,14 @@
 const MURO_CENTRO = ['#ffe6b5', '#ffd894', '#fff1d6', '#ffcf9e', '#ffe0c2', '#fbe3a4', '#ffd2b8', '#f6ecff'], MURO = ['#ffeccb', '#ffc99b', '#ff9f7d', '#ffb7a0', '#fff4e0', '#bfe3f2', '#f58a6b', '#ffe08a', '#cdeccf', '#f7c6dd', '#d9cdfa'], TEJA = ['#e8623a', '#f27a4a', '#dc5232', '#f58d58'], PIZARRA = ['#5b86b5', '#6f9ac4', '#4d76a6'], AZOTEA = ['#e2bf90', '#eccb98', '#84c768', '#dda97e', '#6dbd80', '#9fc3d6'];
 const rgb = s => { const v = parseInt(s.slice(1), 16); return [v >> 16, v >> 8 & 255, v & 255]; }, azar = n => { const x = Math.sin(n * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); };
 const APLASTA = `uniform vec3 uF; float sq(vec3 c){ return mix(1.,smoothstep(12.,34.,distance(c.xy,uF.xy)-c.z),uF.z); }`;
-const VS = `${APLASTA} uniform float pronto; attribute vec4 col; attribute vec3 mid; attribute vec3 inf; varying vec4 vC; flat varying vec3 vI; varying vec3 vN, vW; varying vec2 vU;
-void main(){ vC=col; if(col.a<.9) vC.rgb=mix(col.rgb,col.rgb*vec3(.24,.2,.32)+vec3(.055,.04,.165),pronto); vN=normal; vU=uv; vI=inf; vec3 p=position; float k=sq(mid); p.y+=uv.y*k-(1.-k)*9.; vW=vec3(position.x,uv.y,position.z); gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.); }`;
+const VS = `${APLASTA} uniform float pronto; attribute vec4 col; attribute vec3 mid; attribute vec3 inf; uniform vec4 uA[4]; varying float vCorte; varying vec4 vC; flat varying vec3 vI; varying vec3 vN, vW; varying vec2 vU;
+void main(){ vCorte=1e5; for(int i=0;i<4;i++) if(distance(mid.xy,uA[i].xy)<.3) vCorte=uA[i].z; vC=col; if(col.a<.9) vC.rgb=mix(col.rgb,col.rgb*vec3(.24,.2,.32)+vec3(.055,.04,.165),pronto); vN=normal; vU=uv; vI=inf; vec3 p=position; float k=sq(mid); p.y+=uv.y*k-(1.-k)*9.; vW=vec3(position.x,uv.y,position.z); gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.); }`;
 // vI: altura del edificio, número al azar, tipo (0 viviendas, 1 cristal, 2 iglesia, 3 nave)
-const FS = low => `uniform vec3 amb; uniform float night, snow; varying vec4 vC; flat varying vec3 vI; varying vec3 vN, vW; varying vec2 vU;
+const FS = low => `uniform vec3 amb; uniform float night, snow; varying float vCorte; varying vec4 vC; flat varying vec3 vI; varying vec3 vN, vW; varying vec2 vU;
 float h(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); }
 float ns(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+vec2(1.,1.)),f.x),f.y); }
 float caja(vec2 f, vec2 c, vec2 r, vec2 a){ vec2 q=smoothstep(r+a,r-a,abs(f-c)); return q.x*q.y; }
-void main(){ vec3 n=normalize(vN), c=vC.rgb, em=vec3(0.); float ek=0.; float sol=max(dot(n,normalize(vec3(-.6,.7,.45))),0.); float luz=(.74+.44*sol+.08*n.y)*(1.+.55*night); vec3 calle=vec3(1.,.72,.42)*night*.26*exp(-max(vU.y,0.)*.16);
+void main(){ if(vU.y>vCorte) discard; vec3 n=normalize(vN), c=vC.rgb, em=vec3(0.); float ek=0.; float sol=max(dot(n,normalize(vec3(-.6,.7,.45))),0.); float luz=(.74+.44*sol+.08*n.y)*(1.+.55*night); vec3 calle=vec3(1.,.72,.42)*night*.26*exp(-max(vU.y,0.)*.16);
  if(vU.x<0.){ // tejado
   ${low ? '' : 'float fw=fwidth(vW.y*3.2)+fwidth(vW.x+vW.z)*.4; float hil=n.y<.97?smoothstep(.0,.35,abs(fract(vW.y*3.2)-.5)):1.; c*=mix(1.,.78+.26*hil,clamp(1.-fw*1.6,0.,1.)); c*=.9+.2*ns(vW.xz*.6); if(n.y>.97){ vec2 g=abs(fract(vW.xz/4.)-.5);  c*=.94+.06*step(.03,min(g.x,g.y)); }'}
   c=mix(c,vec3(.95,.96,.99),snow*.8*smoothstep(.4,.8,n.y)); gl_FragColor=vec4(c*luz*.93*amb,1.); return; }
@@ -44,8 +44,9 @@ function encoge(q, d, sg) {
   for (let i = 0; i < n; i++) { const s = o[(i + 1) % n], v = (s[0] - o[i][0]) * L[i].dx + (s[1] - o[i][1]) * L[i].dz; if (v < Math.min(.6, L[i].l * .3)) return null; } return o;
 }
 
+import { interiores } from './interior.js';
 import { vida } from './vida.js';
-window.BideBatCiudad = function ({ escena, edificios, alto, oscuro, foco, env, bajo, T, triangula, x0, z0, ancho, largo, calles, playas, aMundo, detalle }) {
+window.BideBatCiudad = function ({ escena, edificios, alto, oscuro, foco, env, bajo, T, triangula, x0, z0, ancho, largo, calles, playas, aMundo, detalle, cota, pueblos }) {
   const datos = window.BideBatDatos || { e: {} }, trozos = Array.from({ length: 36 }, () => ({ P: [], N: [], K: [], U: [], M: [], I: [] })), centro = [-900, -650];
   edificios.forEach((b, n) => {
     const mx = (b.a + b.c) / 2, mz = (b.b + b.d) / 2, base = alto(mx, mz), q = b.q, rad = Math.hypot(b.c - b.a, b.d - b.b) * .38, R = azar(n), so = oscuro(mx, mz), t = trozos[Math.min(5, Math.max(0, (mz - z0) / largo * 6 | 0)) * 6 + Math.min(5, Math.max(0, (mx - x0) / ancho * 6 | 0))];
@@ -57,9 +58,10 @@ window.BideBatCiudad = function ({ escena, edificios, alto, oscuro, foco, env, b
     if (cima) q.forEach((p, i) => { const j = (i + 1) % q.length, s = q[j], c = cima[i], e = cima[j], L = Math.hypot(s[0] - p[0], s[1] - p[1]) || 1, nx = (s[1] - p[1]) / L * sg, nz = -(s[0] - p[0]) / L * sg, k = ens ? .72 : .48, w = Math.sqrt(1 - k * k); for (const [a, y] of [[p, h], [s, h], [c, h + sube], [c, h + sube], [s, h], [e, h + sube]]) v(a[0], a[1], y, nx * k, w, nz * k, teja, -1); });
     const c = cima || q; for (const f of triangula(c)) for (const i of f) v(c[i][0], c[i][1], h + sube, 0, 1, 0, teja, -1);
   });
-  const mat = new T.ShaderMaterial({ side: 2, uniforms: { uF: foco, amb: env.amb, night: env.night, snow: env.snow, pronto: env.pronto }, vertexShader: VS, fragmentShader: FS(bajo) });
+  const abiertos = Array.from({ length: 4 }, () => new T.Vector4(1e7, 1e7, 1e5, 0)), mat = new T.ShaderMaterial({ side: 2, uniforms: { uA: { value: abiertos }, uF: foco, amb: env.amb, night: env.night, snow: env.snow, pronto: env.pronto }, vertexShader: VS, fragmentShader: FS(bajo) });
   for (const t of trozos) if (t.P.length) { const g = new T.BufferGeometry(), f = (k, A, n, z) => g.setAttribute(k, new T.BufferAttribute(new A(t[z]), n, A !== Float32Array)); f('position', Float32Array, 3, 'P'); f('normal', Int8Array, 3, 'N'); f('col', Uint8Array, 4, 'K'); f('uv', Float32Array, 2, 'U'); f('mid', Float32Array, 3, 'M'); f('inf', Float32Array, 3, 'I'); g.computeBoundingSphere(); g.boundingSphere.radius += 90; escena.add(new T.Mesh(g, mat)); }
-  window.BideBatT = T; if (!bajo) tiendas({ escena, edificios, alto, foco, env, T }); vida({ escena, edificios, calles, playas, suelo: alto, aMundo, env, bajo, T, detalle });
+  window.BideBatT = T; if (!bajo) tiendas({ escena, edificios, alto, foco, env, T }); const dentro = (q, x, z) => { let c = false; for (let i = 0, j = q.length - 1; i < q.length; j = i++) if ((q[i][1] > z) !== (q[j][1] > z) && x < (q[j][0] - q[i][0]) * (z - q[i][1]) / (q[j][1] - q[i][1]) + q[i][0]) c = !c; return c; }, casas = interiores({ escena, edificios, alto, env, T, bajo, abiertos, foco, dentro, triangula });
+  vida({ interior: casas, escena, edificios, calles, playas, suelo: alto, aMundo, env, bajo, T, detalle, cota, pueblos });
 };
 
 // --- tiendas: rótulo con su nombre, escaparate y toldo, solo alrededor de donde se mira

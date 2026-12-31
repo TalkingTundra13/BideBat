@@ -1,6 +1,7 @@
 // «¿A dónde vas?» y «Cómo llegar»: los botones que abren el planificador. El planificador se descarga al usarlos.
 import { $, tr } from './comun.js';
 let carga = null; const plan = () => carga ??= new Promise((si, no) => { const s = document.createElement('script'); s.src = '/plan.js'; s.onload = () => si(window.BideBatPlan); s.onerror = () => { carga = null; s.remove(); no(new Error(tr('No hay conexión.'))); }; document.head.append(s); });
+export const planea = (M, d) => plan().then(P => P.abre({ d, via: null })).catch(e => M.nota(e.message));
 export function irA(M) {
   const b = document.createElement('button'); b.id = 'irA'; b.innerHTML = '<svg viewBox="0 0 24 24"><circle cx="6" cy="18" r="2.4"/><circle cx="18" cy="6" r="2.4"/><path d="M8.400 18H14a3.500 3.500 0 0 0 0-7h-4a3.500 3.500 0 0 1 0-7h5.500"/></svg><b>¿A dónde vas?</b>'.replaceAll('400', '4').replaceAll('500', '5'); if (Date.now() < Date.UTC(2027, 1, 1)) { const n = document.createElement('em'); n.textContent = '¡Novedad!'; b.append(n); } $('.chips').prepend(b); const abre = (f = P => P.abre({ d: null, via: null })) => plan().then(f).catch(e => M.nota(e.message)); b.onclick = () => abre();
   const dock = $('#dock'), sitio = () => { const m = M.modo(); if (m) return m.sel?.type === 'stop' ? { n: m.sel.t.name, x: m.sel.t.x, z: m.sel.t.z, t: m.kind } : null; const e = M.red().elegida(); return e ? { n: e.d.name, x: e.x, z: e.z, t: 'bici' } : null; };
