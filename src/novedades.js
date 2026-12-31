@@ -1,4 +1,4 @@
-// Historial de cambios. Al publicar algo que se note, se añade arriba. beta: 1 → solo se cuenta a quien usa la interfaz nueva.
+// Historial de cambios. Al publicar algo que se note, se añade arriba. Con un 1 al final, solo se cuenta en la interfaz nueva.
 const L = [
   ['31 de diciembre', [
     ['Nochevieja en el Kursaal', 'Cuenta atrás, fuegos hasta las seis y toda la ciudad de fiesta. Se puede ensayar en Ajustes.', 1],
@@ -29,6 +29,6 @@ const L = [
 ];
 export function novedades() {
   document.querySelector('#novedades')?.remove(); const beta = document.documentElement.classList.contains('r2'), h = document.createElement('section'); h.id = 'novedades'; h.className = 'hoja'; h.setAttribute('role', 'dialog'); h.setAttribute('aria-label', 'Novedades');
-  h.innerHTML = `<div class="card"><button class="x" data-x aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button><h2>Novedades</h2>${L.map(([d, c]) => `<h3>${d}</h3><ul>${c.filter(x => beta || !x[2]).map(([t, p, b]) => `<li><b>${t}</b>${b ? '<em>Beta</em>' : ''}<p>${p}</p></li>`).join('')}</ul>`).join('')}</div>`;
+  h.innerHTML = `<div class="card"><button class="x" data-x aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button><h2>Novedades</h2>${L.map(([d, c]) => `<h3>${d}</h3><ul>${c.filter(x => beta || !x[2]).map(([t, p]) => `<li><b>${t}</b><p>${p}</p></li>`).join('')}</ul>`).join('')}</div>`;
   h.onclick = e => { if (e.target === h || e.target.closest('[data-x]')) h.remove(); }; document.body.append(h);
 }
