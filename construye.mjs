@@ -60,6 +60,11 @@ cambia1('nubes de noche', 'let a=Math.min(.92,', 'let a=n.amb.x<.5?0:Math.min(.9
 s = s.replaceAll('max-width:190px', 'max-width:250px').replaceAll('Math.min(190', 'Math.min(250');
 cambia1('acercarse a las casas', 'min:()=>m?70:L&&Math.hypot(f.target.x-s.root.position.x,f.target.z-s.root.position.z)<70?34:150', 'min:()=>L&&!m&&Math.hypot(f.target.x-s.root.position.x,f.target.z-s.root.position.z)<70?34:46');
 cambia1('aviso de lentitud', '¿Va lento? Prueba el botón de la batería', '¿Va lento? Pon «Bajos recursos» en Ajustes');
+// en la interfaz nueva, la estación va a la misma escala que la calle
+cambia1('escala de la estación', ',i3=2.2,', ',i3=document.documentElement.classList.contains(`r2`)?1.25:2.2,');
+// al ser más pequeña, la cámara se acerca más a ella (i3/2,2)
+cambia1('cámara de la estación', 'd:t||Math.min(118,62/a),pol:1.02', 'd:(t||Math.min(118,62/a))*(i3<2?.65:1),pol:1.02');
+cambia1('cerca de la estación', 's.root.position.z)<70?34:46', 's.root.position.z)<70?(i3<2?22:34):46');
 // los edificios los construye edificios.js
 { const [mat] = uno('([\\w$]+)=class extends [\\w$]+\\{constructor\\(e\\)\\{super\\(\\),this\\.isShaderMaterial=!0', 'ShaderMaterial'), [ba] = uno('([\\w$]+)=class extends [\\w$]+\\{constructor\\(e,t,n=!1\\)\\{if\\(super\\(\\),Array\\.isArray\\(e\\)\\)throw TypeError\\(`THREE\\.BufferAttribute', 'BufferAttribute'), [dep] = uno('for\\(let t of ([\\w$]+)\\.triangulateShape\\(h,\\[\\]\\)\\)', 'triangulador'), [ct] = uno('([\\w$]+)=class extends [\\w$]+\\{constructor\\([^)]*\\)\\{super\\([^)]*\\),this\\.isCanvasTexture=!0', 'CanvasTexture');
   const [im] = uno('([\\w$]+)=class extends [\\w$]+\\{constructor\\(e,t,n\\)\\{super\\(e,t\\),this\\.isInstancedMesh=!0', 'InstancedMesh'), [ib] = uno('([\\w$]+)=class extends [\\w$]+\\{constructor\\(e,t,n,r=1\\)\\{super\\(e,t,n\\),this\\.isInstancedBufferAttribute=!0', 'InstancedBufferAttribute');
