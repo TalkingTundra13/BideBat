@@ -53,9 +53,10 @@ if ('serviceWorker' in navigator && 'Notification' in window) {
   const h = new URLSearchParams(location.search).get('abre'); if (h) { pendiente = h; history.replaceState(null, '', '/'); }
   document.addEventListener('visibilitychange', () => { if (clave && !document.hidden) vuelta(); });
 }
-if ('serviceWorker' in navigator && location.protocol !== 'file:') { // con una versión nueva se vuelve a cargar sola, salvo que haya algo a medias; en el iPhone, al abrirla otra vez, porque recargar volvería a pedir la ubicación
-  if (navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener('controllerchange', () => { if (!ios && !document.querySelector('.hoja')) location.reload(); }, { once: true });
-  navigator.serviceWorker.register('/sw.js').catch(e => console.warn('sw', e.message));
+if ('serviceWorker' in navigator && location.protocol !== 'file:') { // cuando se publica una versión nueva sale un aviso para recargar; se mira al abrir, al volver a la app y cada pocos minutos
+  const aviso = () => { if (document.querySelector('#nueva')) return; const d = document.createElement('div'); d.id = 'nueva'; d.setAttribute('role', 'alert'); d.innerHTML = '<p><b>BideBat se ha actualizado</b><span>Recarga para ver lo nuevo.</span></p><button class="btn go">Recargar</button>'; d.querySelector('button').onclick = e => { e.target.disabled = true; location.reload(); }; document.body.append(d); };
+  if (navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener('controllerchange', aviso);
+  navigator.serviceWorker.register('/sw.js').then(r => { let u = Date.now(); const mira = () => { if (document.hidden || Date.now() - u < 20e3) return; u = Date.now(); r.update().catch(() => { }); }; document.addEventListener('visibilitychange', mira); setInterval(mira, 120e3); }).catch(e => console.warn('sw', e.message));
 }
 
 // --- instalación: en el móvil, lo primero es instalarla
