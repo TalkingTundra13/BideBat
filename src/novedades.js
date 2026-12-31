@@ -1,6 +1,7 @@
 // Historial de cambios. Al publicar algo que se note, se añade arriba. beta: 1 → solo se cuenta a quien usa la interfaz nueva.
 const L = [
   ['31 de diciembre', [
+    ['La interfaz se mueve', 'Desliza la ficha a los lados para cambiar de modo y tira de las ventanas hacia abajo para cerrarlas.', 1],
     ['Gente nueva', 'Muñecos cabezones que saludan, bailan, tropiezan y se hacen selfis.', 1],
     ['Arreglos en el ordenador', 'El aviso de actualización y la lista de la izquierda.', 0],
     ['Interfaz nueva', 'Estilo cartoon minimalista, pestañas abajo y un solo menú.', 1],
