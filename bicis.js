@@ -63,8 +63,9 @@ export async function bicis(pide, env, ruta) {
     }
     if (ruta === 'viaje') {
       const pocos = v => v && { id: String(v.tripId ?? ''), de: v.startStationName, a: v.endStationName, sale: v.startTime, llega: v.endTime }, lista = r => Array.isArray(r.j) ? r.j : r.j?.trips || r.j?.data?.trips || [];
-      const a = await llama('/customer/v3/profile/trips?open=true'); if (a.n === 401) return caduca(); if (!a.ok) return mal(`Error ${a.n} al consultar el viaje.`, 502); const abierto = lista(a)[0]; if (abierto) return di({ abierto: pocos(abierto) });
-      const c = await llama('/customer/v3/profile/trips?open=false'); return di({ abierto: null, ultimo: pocos(lista(c)[0]) || null });
+      const a = await llama('/customer/v3/profile/trips?open=true'); if (a.n === 401) return caduca(); if (!a.ok) return mal(`Error ${a.n} al consultar el viaje.`, 502); const abierto = lista(a)[0]; if (abierto && d.historial !== true) return di({ abierto: pocos(abierto) });
+      const c = await llama('/customer/v3/profile/trips?open=false'); if (d.historial === true) { if (c.n === 401) return caduca(); if (!c.ok) return mal(`Error ${c.n} al consultar los viajes.`, 502); return di({ abierto: pocos(abierto) || null, historial: lista(c).slice(0, 1000).map(pocos) }); } // todos los que da el servicio
+      return di({ abierto: null, ultimo: pocos(lista(c)[0]) || null });
     }
     if (ruta === 'codigo') {
       const e = s('estacion', 60); if (!/^[\w-]+$/.test(e)) return mal('Estación no válida.'); const m = await llama('/ube/mobile/v2/member'); if (m.n === 401) return caduca(); if (!m.ok || !m.j?.id) return mal('No se encuentra tu cuenta.', 502);
