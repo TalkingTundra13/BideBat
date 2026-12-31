@@ -2,7 +2,7 @@
 // Partes: 0 tronco, 39 falda, 1-2 piernas, 3-4 zapatos, 5-6 mangas, 7-8 manos; de la 9 a la 30, la cabeza; de la 40 en adelante, lo que llevan; 60 y más, la bici.
 // look: peinado, complemento, gesto y semilla.
 export function muneco(g, fino) {
-  const N = fino ? 9 : 6, M = fino ? 6 : 4, n = fino ? 6 : 4, m = fino ? 4 : 3;
+  const N = fino ? 8 : 5, M = fino ? 5 : 3, n = fino ? 5 : 3, m = fino ? 3 : 2;
   const ov = (a, b, rx, ry, rz, x, y, z, k, desde = 0, hasta = 1) => { const at = (i, j) => { const t = i / a * 6.2832, f = (desde + (hasta - desde) * j / b) * 3.14159, s = Math.sin(f); return [s * Math.cos(t), Math.cos(f), s * Math.sin(t)]; }; for (let i = 0; i < a; i++) for (let j = 0; j < b; j++) { const q = [at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)]; for (const e of [[0, 1, 2], [0, 2, 3]]) { if (e.some((u, w) => e.some((v, r) => r > w && Math.hypot(...q[u].map((c, d) => c - q[v][d])) < 1e-4))) continue; for (const u of e) { const c = q[u], l = Math.hypot(c[0] / rx, c[1] / ry, c[2] / rz); g.P.push(x + c[0] * rx, y + c[1] * ry, z + c[2] * rz); g.N.push(c[0] / rx / l, c[1] / ry / l, c[2] / rz / l); g.K.push(k); } } } };
   // cuerpo de pera, piernas cortas, zapatones y manos redondas
   ov(N, M, .21, .33, .24, 0, .86, 0, 0); g.tubo(N, .5, .86, .34, .16, 0, 0, .9, 1, 39);

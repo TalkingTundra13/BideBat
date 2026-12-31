@@ -8,11 +8,22 @@ const REGLAS = [
   [/^opendata\.euskadi\.eus\/transport\/moveuskadi\/(dbus|euskotren|lurraldebus\/[a-z_]+)\/gtfsrt_[a-z_]+\.pb$/, 10],
   [/^opendata\.euskadi\.eus\/transport\/moveuskadi\/(dbus|euskotren|lurraldebus\/[a-z_]+)\/gtfs_[a-z_]+\.zip$/, 3600],
 ];
+// La beta (rama «beta») no tiene secretos propios: la cuenta y las bicis pasan por la web principal, que es quien los guarda.
+// Aquí se comprueba el origen, porque la principal ya solo ve el suyo.
+const PRINCIPAL = 'https://bidebat.pages.dev', BETA = 'beta.bidebat.pages.dev';
+async function porLaPrincipal(pide, u) {
+  const sitio = pide.headers.get('Sec-Fetch-Site'); if ((sitio && sitio !== 'same-origin' && sitio !== 'none') || (pide.method !== 'GET' && (pide.method !== 'POST' || pide.headers.get('Origin') !== u.origin))) return new Response('{"error":"No permitido"}', { status: 403, headers: { 'Content-Type': 'application/json' } });
+  if (+(pide.headers.get('Content-Length') || 0) > 4000) return new Response('{"error":"Demasiado largo"}', { status: 413, headers: { 'Content-Type': 'application/json' } });
+  const h = new Headers({ Accept: 'application/json' }); for (const k of ['Cookie', 'Content-Type']) if (pide.headers.has(k)) h.set(k, pide.headers.get(k)); if (pide.method === 'POST') h.set('Origin', PRINCIPAL);
+  try { const r = await fetch(PRINCIPAL + u.pathname, { method: pide.method, headers: h, redirect: 'manual', body: pide.method === 'POST' ? await pide.text() : undefined, signal: AbortSignal.timeout(28000) }), s = new Headers({ 'Cache-Control': 'no-store', 'Content-Type': r.headers.get('Content-Type') || 'application/json', 'X-Content-Type-Options': 'nosniff' }); for (const c of r.headers.getSetCookie()) s.append('Set-Cookie', c); return new Response(r.body, { status: r.status, headers: s }); }
+  catch { return new Response('{"error":"No hay respuesta. Mira tu cuenta antes de volver a intentarlo."}', { status: 504, headers: { 'Content-Type': 'application/json' } }); }
+}
 export { Control };
 export default {
   async fetch(pide, env, ctx) {
     const u = new URL(pide.url);
-    if (u.pathname.startsWith('/b/')) return bicis(pide, env, u.pathname.slice(3)); if (u.pathname === '/activar') return paginaActiva(); const e = await estado(env), cerrada = e.m && !await vale(env, 'dueno', galletaDe(pide, '__Host-bbo'), e);
+    const beta = u.hostname === BETA; if (beta && u.pathname.startsWith('/b/')) return porLaPrincipal(pide, u); if (beta && u.pathname === '/activar') return Response.redirect(PRINCIPAL + '/activar', 302);
+    if (u.pathname.startsWith('/b/')) return bicis(pide, env, u.pathname.slice(3)); if (u.pathname === '/activar') return paginaActiva(); const e = await estado(env), cerrada = !beta && e.m && !await vale(env, 'dueno', galletaDe(pide, '__Host-bbo'), e);
     if (cerrada && (u.pathname === '/' || u.pathname === '/index.html')) return pagina(e); if (cerrada && u.pathname.startsWith('/r/')) return new Response('En mantenimiento', { status: 503 });
     if (!u.pathname.startsWith('/r/')) return env.ASSETS ? env.ASSETS.fetch(pide) : estaticos(pide, env);
     const destino = u.pathname.slice(3), regla = REGLAS.find(r => r[0].test(destino));

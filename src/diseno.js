@@ -10,6 +10,8 @@ function mas() {
   h.onclick = e => { const b = e.target.closest('[data-k]'); if (!b) { if (e.target === h || e.target.closest('.asa')) h.remove(); return; } h.remove(); const k = b.dataset.k, P = window.Bicis3D; ({ buscar: () => $('#bList').click(), casa: () => $('#bHome').click(), tiempo: () => $('#wx').click(), cuenta: () => P.tab('cuenta'), viaje: () => P.tab('viaje'), seguir: () => $('#bFollow').click(), ajustes: () => $('#bAjustes').click(), novedades, ojo: () => esconde(true), info: () => { const i = $('[data-tab=info]'); if (i) return i.click(); $('[data-m=bici]')?.click(); setTimeout(() => $('[data-tab=info]')?.click(), 350); } })[k](); };
   document.body.append(h);
 }
+// en el ordenador, si la ficha de arriba deja poco sitio, la lista se encoge por partes y, si no cabe nada, se quita
+addEventListener('DOMContentLoaded', () => { const h = $('#sheet'); if (h) new ResizeObserver(() => { const w = R.classList.contains('wide') ? h.offsetHeight : 999; h.classList.toggle('poco', w < 330); h.classList.toggle('nada', w < 190); }).observe(h); });
 if (beta) addEventListener('DOMContentLoaded', () => {
   const t = $('#top'); if (!t) return; const b = document.createElement('button'); b.id = 'bMas'; b.setAttribute('aria-label', 'Más'); b.innerHTML = svg('<path d="M4.5 7h15M4.5 12h15M4.5 17h15"/>'); b.onclick = mas; t.append(b);
   // el asa de la ficha la pliega para ver más mapa
