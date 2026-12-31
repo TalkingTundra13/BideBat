@@ -1,0 +1,26 @@
+// Historial de cambios. Al publicar algo que se note, se añade arriba. beta: 1 → solo se cuenta a quien usa la interfaz nueva.
+const L = [
+  ['31 de diciembre', [
+    ['Interfaz nueva', 'Estilo cartoon minimalista, pestañas abajo y un solo menú.', 1],
+    ['Novedades', 'Esta lista, con todo lo que va cambiando.', 0],
+    ['Elige la hora del mapa', 'Una barra en Ajustes, de cuarto en cuarto de hora.', 0],
+    ['La ropa va con la fecha', 'Navidad, Tamborrada y Semana Grande, sin elegir nada.', 0],
+    ['Aviso de actualización', 'Cuando hay una versión nueva, sale un botón para recargar.', 0],
+    ['Flash en el escáner', 'Un botón con un rayo para leer el código a oscuras.', 0],
+    ['Casas por dentro', 'Acércate mucho a un edificio. De noche, la gente duerme.', 0],
+    ['Lurraldebus renovado', 'Líneas de colores y buses en marcha según el horario.', 0],
+    ['El tiempo, al detalle', 'Por horas, a varios días y en cualquier ciudad.', 0],
+    ['¿A dónde vas?', 'Rutas que combinan bus, tren, bici y a pie.', 0],
+    ['Una ciudad con vida', 'Gente, coches, veleros, terrazas y una noria.', 0],
+    ['Castellano y euskera', 'Toda la app, también los nombres de las paradas.', 0]]],
+  ['30 de diciembre', [
+    ['Bicis y paradas en su sitio', 'Cada estación, donde está de verdad.', 0],
+    ['Horarios', 'Todos los buses y trenes, con los tranvías y el funicular.', 0],
+    ['Desbloquear bicis', 'Con tu cuenta, desde el móvil o el ordenador.', 0],
+    ['Nace BideBat', 'La primera versión para instalar en el móvil.', 0]]],
+];
+export function novedades() {
+  document.querySelector('#novedades')?.remove(); const beta = document.documentElement.classList.contains('r2'), h = document.createElement('section'); h.id = 'novedades'; h.className = 'hoja'; h.setAttribute('role', 'dialog'); h.setAttribute('aria-label', 'Novedades');
+  h.innerHTML = `<div class="card"><button class="x" data-x aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button><h2>Novedades</h2>${L.map(([d, c]) => `<h3>${d}</h3><ul>${c.filter(x => beta || !x[2]).map(([t, p, b]) => `<li><b>${t}</b>${b ? '<em>Beta</em>' : ''}<p>${p}</p></li>`).join('')}</ul>`).join('')}</div>`;
+  h.onclick = e => { if (e.target === h || e.target.closest('[data-x]')) h.remove(); }; document.body.append(h);
+}

@@ -70,7 +70,7 @@ let h = lee('src/mapa/index.html').replace('<title>CTSS</title>', '<title>BideBa
 h = h.replace('</head>', `<meta name="description" content="Bicis, buses y topos de San Sebastián en directo, en un mapa 3D. App no oficial.">
 <link rel="manifest" href="/manifest.webmanifest"><link rel="icon" type="image/png" sizes="192x192" href="/icono-192.png"><link rel="apple-touch-icon" href="/icono-180.png">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="BideBat"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="/web.css"><script defer src="/ciudad.js"></script><script defer src="/web.js"></script><script defer src="/app.js"></script><script defer src="/extras.js"></script></head>`)
+<script>try{if(localStorage.beta==='1')document.documentElement.classList.add('r2')}catch(e){}</script><link rel="stylesheet" href="/web.css"><script defer src="/ciudad.js"></script><script defer src="/web.js"></script><script defer src="/app.js"></script><script defer src="/extras.js"></script></head>`)
   .replace('Tiempo: Open-Meteo. App no oficial.', 'Tiempo: Open-Meteo. App no oficial.');
 // los navegadores guardan los iconos mucho tiempo: si cambia el dibujo, cambia su dirección
 const vi = createHash('sha256').update(fs.readFileSync('public/icono-512.png')).digest('hex').slice(0, 8), conV = t => t.replace(/(\/icono-[\w]+\.png)(\?v=\w+)?(?=")/g, `$1?v=${vi}`);
