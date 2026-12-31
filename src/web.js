@@ -4,6 +4,7 @@ import { Viaje } from './viaje.js';
 import './ubicacion.js';
 import './bicis.js';
 import './edificios.js';
+import './ambiente.js';
 import './ajustes.js';
 
 const ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), movil = ios || /Android/i.test(ua);

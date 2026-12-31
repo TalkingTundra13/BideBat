@@ -46,3 +46,4 @@ html,body{background:#5fd0f5}html.dark,.dark body{background:#17113a}html.negro,
 .pasos{margin:8px 0;padding-left:24px;font-weight:700;line-height:1.35}.pasos li{margin:6px 0}#ubi{background:#17113acc!important}
 .mr.corto b{display:none}.mr.ini,.mr.fin{z-index:2}
 #irA{position:relative}#irA em{position:absolute;right:-14px;top:-13px;padding:4px 8px 1px;border:2.5px solid #0d0828;border-radius:99px;background:#ffd21f;color:#1c1646;font-style:normal;font-size:12px;font-weight:900;line-height:1.1;rotate:5deg;animation:.5s .6s backwards nov}@keyframes nov{0%{scale:0}70%{scale:1.25}}
+#ajustes .ops{flex-wrap:wrap}#ajustes .ops button{flex:1 1 auto;min-width:22%;padding:4px 9px 1px}#ajustes [data-normal]{width:100%;margin-top:14px}#ajustes{place-items:start center}
