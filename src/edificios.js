@@ -12,10 +12,10 @@ float ns(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(
 float caja(vec2 f, vec2 c, vec2 r, vec2 a){ vec2 q=smoothstep(r+a,r-a,abs(f-c)); return q.x*q.y; }
 void main(){ if(vU.y>vCorte) discard; vec3 n=normalize(vN), c=vC.rgb, em=vec3(0.); float ek=0.; float sol=max(dot(n,normalize(vec3(-.6,.7,.45))),0.); float luz=(.74+.44*sol+.08*n.y)*(1.+.55*night); vec3 calle=vec3(1.,.72,.42)*night*.26*exp(-max(vU.y,0.)*.16);
  if(vU.x<0.){ // tejado
-  ${low ? '' : 'float fw=fwidth(vW.y*3.2)+fwidth(vW.x+vW.z)*.4; float hil=n.y<.97?smoothstep(.0,.35,abs(fract(vW.y*3.2)-.5)):1.; c*=mix(1.,.78+.26*hil,clamp(1.-fw*1.6,0.,1.)); c*=.9+.2*ns(vW.xz*.6); if(n.y>.97){ vec2 g=abs(fract(vW.xz/4.)-.5);  c*=.94+.06*step(.03,min(g.x,g.y)); }'}
+  ${low ? '' : 'float fw=fwidth(vW.y*3.2)+fwidth(vW.x+vW.z)*.4; float hil=n.y<.97?smoothstep(.0,.35,abs(fract(vW.y*3.2)-.5)):1.; c*=mix(1.,.78+.26*hil,clamp(1.-fw*1.6,0.,1.)); c*=.97+.06*ns(vW.xz*.12); if(n.y>.97){ vec2 g=abs(fract(vW.xz/4.)-.5);  c*=mix(1.,.94+.06*step(.03,min(g.x,g.y)),clamp(1.-fwidth(vW.x)*3.,0.,1.)); }'}
   c=mix(c,vec3(.95,.96,.99),snow*.8*smoothstep(.4,.8,n.y)); gl_FragColor=vec4(c*luz*.93*amb,1.); return; }
  float y=vU.y; ${low ? '' : `
- float r=vI.y, mt=y*1.; c*=.93+.14*ns(vec2(vU.x*2.3,y*.55)+r*50.); c*=mix(.72,1.,smoothstep(-.5,3.5,y));
+ float r=vI.y, mt=y*1.; c*=.98+.04*ns(vec2(vU.x*2.3,y*.55)+r*50.); c*=mix(.72,1.,smoothstep(-.5,3.5,y));
  if(vI.z<.5||vI.z>2.5){
   bool bajo=y<4.; float py=bajo?y/4.:(y-4.)/3.05, piso=bajo?-1.:floor(py); vec2 f=vec2(fract(vU.x),bajo?py:fract(py)); vec2 a=max(vec2(fwidth(vU.x),fwidth(bajo?y/4.:py)),vec2(.012)); float cerca=clamp(1.35-max(a.x,a.y)*3.2,0.,1.);
   vec2 id=vec2(floor(vU.x),piso); float azul=h(id+r*31.); bool nave=vI.z>2.5;
