@@ -13,7 +13,7 @@ function abre() {
 <button class="btn go" data-oculta>Esconder la interfaz</button>
 <h3>Hora del mapa</h3>${op('hora', [['La real', ''], ['Día', 'dia'], ['Atardecer', 'tarde'], ['Noche', 'noche']], amb.hora)}
 <h3>Tiempo</h3>${op('tiempo', [['El real', ''], ['Sol', 'despejado'], ['Nubes', 'nublado'], ['Lluvia', 'lluvia'], ['Tormenta', 'tormenta'], ['Nieve', 'nieve'], ['Niebla', 'niebla']], amb.tiempo)}
-<h3>Fiesta y ropa de la gente</h3><p class="ad">Según la fecha: Navidad hasta el 5 de enero, Tamborrada el 20 de enero y Semana Grande en agosto.</p>${op('fiesta', [['Según la fecha', ''], ['Ropa normal', 'nada'], ['Navidad', 'navidad'], ['Tamborrada', 'tamborrada'], ['Semana Grande', 'semana grande']], amb.fiesta)}
+<h3>Fiesta y ropa de la gente</h3><p class="ad">Según la fecha: Navidad hasta el día de Reyes, Tamborrada el 20 de enero y Semana Grande en agosto.</p>${op('fiesta', [['Según la fecha', ''], ['Ropa normal', 'nada'], ['Navidad', 'navidad'], ['Tamborrada', 'tamborrada'], ['Semana Grande', 'semana grande']], amb.fiesta)}
 ${amb.hora || amb.tiempo || amb.fiesta ? '<button class="btn w" data-normal>Volver a la normalidad</button>' : ''}
 <h3>Tema</h3>${op('tema', [['Claro', 0], ['Oscuro', 1], ['Negro', 2]], tema())}
 <h3>Vida en la ciudad</h3><p class="ad">Gente, coches y bicis inventados, para dar ambiente.</p>${op('vida', [['Nada', 0], ['Poca', .4], ['Mucha', 1]], lee('vida', 1))}

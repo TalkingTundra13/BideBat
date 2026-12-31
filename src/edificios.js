@@ -1,6 +1,6 @@
 // Edificios con aspecto real y las tiendas que hay de verdad en cada fachada. Lo llama el mapa al construir la ciudad.
 // La planta, la altura, el color y el tejado salen de OpenStreetMap (ciudad.js); lo que no consta se elige según la zona.
-const MURO_CENTRO = ['#d8c6a2', '#cfba92', '#e0d3b8', '#c9b48e', '#ddcfb4', '#d2c2a4', '#e6dcc8'], MURO = ['#e9e2d3', '#d9cdb8', '#b8755a', '#c58a6c', '#e4dccf', '#cfc8bc', '#a9674e', '#dcd3c3', '#c7b79c'], TEJA = ['#a65a40', '#b0664a', '#98523b', '#a96049'], PIZARRA = ['#5b616b', '#666b74', '#525863'];
+const MURO_CENTRO = ['#ffe6b5', '#ffd894', '#fff1d6', '#ffcf9e', '#ffe0c2', '#fbe3a4', '#ffd2b8', '#f6ecff'], MURO = ['#ffeccb', '#ffc99b', '#ff9f7d', '#ffb7a0', '#fff4e0', '#bfe3f2', '#f58a6b', '#ffe08a', '#cdeccf', '#f7c6dd', '#d9cdfa'], TEJA = ['#e8623a', '#f27a4a', '#dc5232', '#f58d58'], PIZARRA = ['#5b86b5', '#6f9ac4', '#4d76a6'], AZOTEA = ['#e2bf90', '#eccb98', '#84c768', '#dda97e', '#6dbd80', '#9fc3d6'];
 const rgb = s => { const v = parseInt(s.slice(1), 16); return [v >> 16, v >> 8 & 255, v & 255]; }, azar = n => { const x = Math.sin(n * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); };
 const APLASTA = `uniform vec3 uF; float sq(vec3 c){ return mix(1.,smoothstep(12.,34.,distance(c.xy,uF.xy)-c.z),uF.z); }`;
 const VS = `${APLASTA} uniform float pronto; attribute vec4 col; attribute vec3 mid; attribute vec3 inf; varying vec4 vC; flat varying vec3 vI; varying vec3 vN, vW; varying vec2 vU;
@@ -10,28 +10,28 @@ const FS = low => `uniform vec3 amb; uniform float night, snow; varying vec4 vC;
 float h(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); }
 float ns(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+vec2(1.,1.)),f.x),f.y); }
 float caja(vec2 f, vec2 c, vec2 r, vec2 a){ vec2 q=smoothstep(r+a,r-a,abs(f-c)); return q.x*q.y; }
-void main(){ vec3 n=normalize(vN), c=vC.rgb, em=vec3(0.); float ek=0.; float sol=max(dot(n,normalize(vec3(-.6,.7,.45))),0.); float luz=(.60+.52*sol+.1*n.y)*(1.+.55*night); vec3 calle=vec3(1.,.72,.42)*night*.26*exp(-max(vU.y,0.)*.16);
+void main(){ vec3 n=normalize(vN), c=vC.rgb, em=vec3(0.); float ek=0.; float sol=max(dot(n,normalize(vec3(-.6,.7,.45))),0.); float luz=(.74+.44*sol+.08*n.y)*(1.+.55*night); vec3 calle=vec3(1.,.72,.42)*night*.26*exp(-max(vU.y,0.)*.16);
  if(vU.x<0.){ // tejado
-  ${low ? '' : 'float fw=fwidth(vW.y*3.2)+fwidth(vW.x+vW.z)*.4; float hil=n.y<.97?smoothstep(.0,.35,abs(fract(vW.y*3.2)-.5)):1.; c*=mix(1.,.78+.26*hil,clamp(1.-fw*1.6,0.,1.)); c*=.9+.2*ns(vW.xz*.6); if(n.y>.97) c=mix(c,vec3(.56,.54,.51),.55);'}
-  c=mix(c,vec3(.95,.96,.99),snow*.8*smoothstep(.4,.8,n.y)); gl_FragColor=vec4(c*luz*amb,1.); return; }
+  ${low ? '' : 'float fw=fwidth(vW.y*3.2)+fwidth(vW.x+vW.z)*.4; float hil=n.y<.97?smoothstep(.0,.35,abs(fract(vW.y*3.2)-.5)):1.; c*=mix(1.,.78+.26*hil,clamp(1.-fw*1.6,0.,1.)); c*=.9+.2*ns(vW.xz*.6); if(n.y>.97){ vec2 g=abs(fract(vW.xz/4.)-.5);  c*=.94+.06*step(.03,min(g.x,g.y)); }'}
+  c=mix(c,vec3(.95,.96,.99),snow*.8*smoothstep(.4,.8,n.y)); gl_FragColor=vec4(c*luz*.93*amb,1.); return; }
  float y=vU.y; ${low ? '' : `
  float r=vI.y, mt=y*1.; c*=.93+.14*ns(vec2(vU.x*2.3,y*.55)+r*50.); c*=mix(.72,1.,smoothstep(-.5,3.5,y));
  if(vI.z<.5||vI.z>2.5){
   bool bajo=y<4.; float py=bajo?y/4.:(y-4.)/3.05, piso=bajo?-1.:floor(py); vec2 f=vec2(fract(vU.x),bajo?py:fract(py)); vec2 a=max(vec2(fwidth(vU.x),fwidth(bajo?y/4.:py)),vec2(.012)); float cerca=clamp(1.35-max(a.x,a.y)*3.2,0.,1.);
   vec2 id=vec2(floor(vU.x),piso); float azul=h(id+r*31.); bool nave=vI.z>2.5;
-  vec3 cielo=mix(vec3(.16,.22,.29),vec3(.50,.62,.72),clamp(f.y*.7+.25*azul+.2*n.z,0.,1.)); vec3 marco=r>.72?vec3(.32,.25,.19):vec3(.93,.92,.88);
+  vec3 cielo=mix(vec3(.16,.36,.56),vec3(.55,.84,.98),clamp(f.y*.7+.25*azul+.2*n.z,0.,1.)); vec3 marco=r>.72?vec3(.32,.25,.19):vec3(.93,.92,.88);
   if(y>=0.&&y<vI.x-1.){
    if(bajo&&!nave){ // planta baja: zócalo de piedra, portal o escaparate apagado
-    c=mix(c*.86,vec3(.62,.58,.52),.35); c*=1.-.2*(1.-smoothstep(.0,a.y*1.5,abs(fract(y*1.6)-.5)-.44))*cerca; float hueco=caja(f,vec2(.5,.40),vec2(.40,.36),a), dentro=caja(f,vec2(.5,.40),vec2(.365,.325),a);
+    c=mix(c*.95,vec3(.86,.76,.62),.3); c*=1.-.2*(1.-smoothstep(.0,a.y*1.5,abs(fract(y*1.6)-.5)-.44))*cerca; float hueco=caja(f,vec2(.5,.40),vec2(.40,.36),a), dentro=caja(f,vec2(.5,.40),vec2(.365,.325),a);
     vec3 esc=azul>.8?mix(vec3(.30,.20,.13),vec3(.40,.28,.18),step(.5,fract(f.x*4.))):mix(vec3(.09,.11,.13),vec3(.34,.40,.44),smoothstep(.1,.9,f.y+f.x*.3)); c=mix(c,mix(vec3(.20,.19,.18),esc,dentro),hueco*cerca); if(azul<.35&&night>.02){ ek=dentro*night*cerca*.8; em=vec3(1.,.86,.62); }
    } else {
     float alto=r>.45?.37:.29, cy=r>.45?.46:.5, an=nave?.40:.2; float jam=caja(f,vec2(.5,cy),vec2(an+.055,alto+.05),a), vid=caja(f,vec2(.5,cy),vec2(an,alto),a); float part=smoothstep(.012,.012+a.x,abs(f.x-.5))*smoothstep(.012,.012+a.y,abs(f.y-cy-alto*.35)); 
-    c=mix(c,mix(c*1.12,vec3(.86,.83,.77),.5),jam*cerca); vec3 g=mix(marco,cielo,part*cerca+(1.-cerca)); float per=step(.72,h(id*1.7+r*9.)); if(per>.5&&f.y>cy+alto*(1.-2.*azul*.8)) g=mix(vec3(.78,.75,.68),vec3(.66,.63,.57),step(.5,fract(f.y*22.)));
+    c=mix(c,vec3(1.,.97,.91),jam*cerca*.85); vec3 g=mix(marco,cielo,part*cerca+(1.-cerca)); float per=step(.72,h(id*1.7+r*9.)); if(per>.5&&f.y>cy+alto*(1.-2.*azul*.8)) g=mix(vec3(.78,.75,.68),vec3(.66,.63,.57),step(.5,fract(f.y*22.)));
     c=mix(c,g,vid*mix(.75,1.,cerca)); c*=1.-.28*caja(f,vec2(.5,cy+alto-.02),vec2(an,.03),a)*cerca;
     if(night>.02){ float enc=step(.56,h(id*3.1+r*77.)); ek=enc*vid*night*mix(.6,1.,part); em=mix(vec3(1.,.78,.42),vec3(1.,.90,.70),azul); }
     if(!nave&&r>.45&&mod(id.x+floor(r*7.),r>.8?1.:2.)<.5){ float ba=caja(f,vec2(.5,.16),vec2(.36,.15),a), los=caja(f,vec2(.5,.03),vec2(.40,.035),a); float hie=max(1.-smoothstep(.10,.10+a.x*9.,abs(fract(f.x*9.)-.5)),smoothstep(.27,.29,f.y)); c=mix(c,vec3(.13,.13,.14),ba*hie*.85*cerca); ek*=1.-ba*hie*.8; c=mix(c,vec3(.80,.77,.70),los*cerca); c*=1.-.3*caja(f,vec2(.5,.97),vec2(.40,.05),a)*cerca; } }
   }
-  float imp=smoothstep(.12,.04,abs(y-4.05))+smoothstep(.55,.35,abs(y-vI.x+.45)); c=mix(c,vec3(.88,.84,.76),clamp(imp,0.,1.)*.55*step(5.,vI.x)); c*=1.-.25*smoothstep(1.5,1.,abs(y-vI.x+1.9))*step(5.,vI.x)*step(y,vI.x-1.);
+  float imp=smoothstep(.12,.04,abs(y-4.05))+smoothstep(.55,.35,abs(y-vI.x+.45)); c=mix(c,vec3(1.,.97,.90),clamp(imp,0.,1.)*.8*step(5.,vI.x)); c*=1.-.25*smoothstep(1.5,1.,abs(y-vI.x+1.9))*step(5.,vI.x)*step(y,vI.x-1.);
  } else if(vI.z<1.5){ vec2 f=fract(vec2(vU.x*1.4,y*.5)); c=mix(vec3(.55,.68,.74),vec3(.80,.88,.90),smoothstep(0.,vI.x,y)); c*=.86+.14*step(.06,min(f.x,f.y)); ek=night*.55; em=vec3(.72,.90,1.); }
  else { vec2 b=vec2(vU.x*2.2+.5*mod(floor(y*1.3),2.),y*1.3); vec2 f=fract(b); c*=.92+.12*h(floor(b)); c*=.82+.18*step(.05,min(f.x,f.y)); vec2 w=vec2(fract(vU.x*.5),y/max(vI.x,8.)); float v=step(abs(w.x-.5),.13)*step(abs(w.y-.5),.24-max(0.,abs(w.x-.5))); c=mix(c,vec3(.17,.19,.26),v*.85); ek=v*night*.7; em=vec3(1.,.72,.36); }`}
  gl_FragColor=vec4(mix(c*(luz*amb+calle),em,clamp(ek,0.,1.)),1.); }`;
@@ -45,12 +45,12 @@ function encoge(q, d, sg) {
 }
 
 import { vida } from './vida.js';
-window.BideBatCiudad = function ({ escena, edificios, alto, oscuro, foco, env, bajo, T, triangula, x0, z0, ancho, largo, calles, playas, aMundo }) {
+window.BideBatCiudad = function ({ escena, edificios, alto, oscuro, foco, env, bajo, T, triangula, x0, z0, ancho, largo, calles, playas, aMundo, detalle }) {
   const datos = window.BideBatDatos || { e: {} }, trozos = Array.from({ length: 36 }, () => ({ P: [], N: [], K: [], U: [], M: [], I: [] })), centro = [-900, -650];
   edificios.forEach((b, n) => {
     const mx = (b.a + b.c) / 2, mz = (b.b + b.d) / 2, base = alto(mx, mz), q = b.q, rad = Math.hypot(b.c - b.a, b.d - b.b) * .38, R = azar(n), so = oscuro(mx, mz), t = trozos[Math.min(5, Math.max(0, (mz - z0) / largo * 6 | 0)) * 6 + Math.min(5, Math.max(0, (mx - x0) / ancho * 6 | 0))];
     const [hO, cO, fO, tO] = datos.e[n] || [], h = hO || b.h, ens = Math.hypot(mx - centro[0], mz - centro[1]) < 1250, S = area(q), sg = S > 0 ? 1 : -1, m2 = Math.abs(S), pal = ens ? MURO_CENTRO : MURO;
-    const muro = rgb(cO || (b.k === 1 ? '#c9dde2' : b.k === 2 ? '#cdb893' : b.k === 3 ? '#d5d2ca' : pal[R * pal.length | 0])), plano = fO === 'flat' || b.k === 1 || (b.k === 3 && m2 > 700) || m2 > 2600 || h < 3.2, teja = rgb(tO || (plano ? '#8f8b84' : ens && R > .35 ? PIZARRA[R * 97 % 3 | 0] : TEJA[R * 97 % 4 | 0]));
+    const muro = rgb(cO || (b.k === 1 ? '#c9dde2' : b.k === 2 ? '#cdb893' : b.k === 3 ? '#d5d2ca' : pal[R * pal.length | 0])), plano = fO === 'flat' || b.k === 1 || (b.k === 3 && m2 > 700) || m2 > 2600 || h < 3.2, teja = rgb(tO || (plano || m2 > 1500 ? AZOTEA[R * 89 % 6 | 0] : ens && R > .62 ? PIZARRA[R * 97 % 3 | 0] : TEJA[R * 97 % 4 | 0]));
     const v = (x, z, y, nx, ny, nz, k, u) => { t.P.push(x, base, z); t.N.push(nx * 127, ny * 127, nz * 127); t.K.push(k[0], k[1], k[2], so ? 200 : 255); t.U.push(u, y); t.M.push(mx, mz, rad); t.I.push(h, R, b.k); };
     q.forEach((p, i) => { const s = q[(i + 1) % q.length], L = Math.hypot(s[0] - p[0], s[1] - p[1]) || 1, nx = (s[1] - p[1]) / L * sg, nz = -(s[0] - p[0]) / L * sg, w = Math.max(1, Math.round(L / 3.2)); for (const [e, u, y] of [[p, 0, -5], [s, w, -5], [p, 0, h], [p, 0, h], [s, w, -5], [s, w, h]]) v(e[0], e[1], y, nx, 0, nz, muro, u); });
     let cima = null, sube = 0; if (!plano) for (const d of m2 < 400 ? [5.5, 4, 3, 2, 1.2] : [3.2, 2.2, 1.3]) { cima = encoge(q, d, sg); if (cima) { sube = d * (ens ? .95 : .55); break; } }
@@ -59,7 +59,7 @@ window.BideBatCiudad = function ({ escena, edificios, alto, oscuro, foco, env, b
   });
   const mat = new T.ShaderMaterial({ side: 2, uniforms: { uF: foco, amb: env.amb, night: env.night, snow: env.snow, pronto: env.pronto }, vertexShader: VS, fragmentShader: FS(bajo) });
   for (const t of trozos) if (t.P.length) { const g = new T.BufferGeometry(), f = (k, A, n, z) => g.setAttribute(k, new T.BufferAttribute(new A(t[z]), n, A !== Float32Array)); f('position', Float32Array, 3, 'P'); f('normal', Int8Array, 3, 'N'); f('col', Uint8Array, 4, 'K'); f('uv', Float32Array, 2, 'U'); f('mid', Float32Array, 3, 'M'); f('inf', Float32Array, 3, 'I'); g.computeBoundingSphere(); g.boundingSphere.radius += 90; escena.add(new T.Mesh(g, mat)); }
-  window.BideBatT = T; if (!bajo) tiendas({ escena, edificios, alto, foco, env, T }); vida({ escena, edificios, calles, playas, suelo: alto, aMundo, env, bajo, T });
+  window.BideBatT = T; if (!bajo) tiendas({ escena, edificios, alto, foco, env, T }); vida({ escena, edificios, calles, playas, suelo: alto, aMundo, env, bajo, T, detalle });
 };
 
 // --- tiendas: rótulo con su nombre, escaparate y toldo, solo alrededor de donde se mira
