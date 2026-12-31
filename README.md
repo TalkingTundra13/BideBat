@@ -4,7 +4,7 @@ Bicis, buses y topos de San Sebastián en directo, en un mapa 3D. Es una web que
 
 ## Dónde está
 
-**https://bidebat.pages.dev**
+**https://beta.bidebat.pages.dev**
 
 ## Publicarla (una vez, gratis)
 
