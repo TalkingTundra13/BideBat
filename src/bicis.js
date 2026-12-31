@@ -17,12 +17,17 @@ function entra(luego) {
   h.querySelector('form').onsubmit = async e => { e.preventDefault(); const f = e.target, b = f.querySelector('button'); b.disabled = true; b.textContent = 'Entrando…'; try { const r = await pide('entra', { correo: f.correo.value, clave: f.clave.value }); dentro = !!r.dentro; dueno = !!r.dueno; cierra(); rotula(); franja(); dentro || luego?.panel ? luego?.() : cuenta(); } catch (x) { f.clave.value = ''; falla(h, x); b.disabled = false; b.textContent = 'Entrar'; } };
 }
 const con = f => dentro ? f() : entra(f);
+// el flash del móvil: el botón solo sale si esta cámara lo tiene. Hay móviles que tardan un poco en decirlo
+async function linterna(h, pista, vivo) {
+  const b = h.querySelector('.flash'); let on = false; for (let n = 0; n < 8 && vivo() && !pista.getCapabilities?.().torch; n++) await new Promise(r => setTimeout(r, 250)); if (!vivo() || !pista.getCapabilities?.().torch) return; b.hidden = false;
+  b.onclick = async () => { b.disabled = true; try { await pista.applyConstraints({ advanced: [{ torch: !on }] }); on = !on; b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', tr(on ? 'Apagar el flash' : 'Encender el flash')); navigator.vibrate?.(30); } catch (e) { console.warn('Flash', e.message); falla(h, tr('No se ha podido encender el flash.')); } b.disabled = false; };
+}
 async function escanea() {
-  const h = abre('Escanear QR', `<p class="ad">Apunta al código de la bici.</p><div class="visor"><video playsinline muted></video><i></i></div><form><input name="c" placeholder="O escribe el código" aria-label="Código de la bici" autocomplete="off" autocapitalize="none"><button class="btn">OK</button></form><button class="btn w" data-c="lib">Pedir código de liberación</button>`), v = h.querySelector('video');
+  const h = abre('Escanear QR', `<p class="ad">Apunta al código de la bici.</p><div class="visor"><video playsinline muted></video><i></i><button type="button" class="flash" data-c="flash" aria-label="Encender el flash" aria-pressed="false" hidden><svg viewBox="0 0 24 24"><path d="M13.5 2.5 5.5 13.5H11l-1 8 8.5-11.5H13z"/></svg></button></div><form><input name="c" placeholder="O escribe el código" aria-label="Código de la bici" autocomplete="off" autocapitalize="none"><button class="btn">OK</button></form><button class="btn w" data-c="lib">Pedir código de liberación</button>`), v = h.querySelector('video');
   h.querySelector('form').onsubmit = e => { e.preventDefault(); const c = deQR(e.target.c.value); if (c) confirma(c); }; boton(h, 'lib', liberacion);
   let flujo, vivo = true; camara = () => { vivo = false; flujo?.getTracks().forEach(t => t.stop()); };
   try {
-    flujo = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1280 } } }); if (!vivo) return flujo.getTracks().forEach(t => t.stop()); v.srcObject = flujo; await v.play();
+    flujo = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1280 } } }); if (!vivo) return flujo.getTracks().forEach(t => t.stop()); v.srcObject = flujo; await v.play(); linterna(h, flujo.getVideoTracks()[0], () => vivo);
     let nativo = null; try { if ('BarcodeDetector' in window && (await BarcodeDetector.getSupportedFormats()).includes('qr_code')) nativo = new BarcodeDetector({ formats: (await BarcodeDetector.getSupportedFormats()).filter(f => f === 'qr_code' || f === 'data_matrix') }); } catch { }
     if (!nativo && !window.Lector) await new Promise((si, no) => { const s = document.createElement('script'); s.src = '/lector.js'; s.onload = si; s.onerror = () => no(new Error('No se ha podido abrir el lector. Escribe el código.')); document.head.append(s); });
     const l = document.createElement('canvas'), g = l.getContext('2d', { willReadFrequently: true });
