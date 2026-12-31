@@ -70,13 +70,14 @@ let h = lee('src/mapa/index.html').replace('<title>CTSS</title>', '<title>BideBa
 h = h.replace('</head>', `<meta name="description" content="Bicis, buses y topos de San Sebastián en directo, en un mapa 3D. App no oficial.">
 <link rel="manifest" href="/manifest.webmanifest"><link rel="icon" type="image/png" sizes="192x192" href="/icono-192.png"><link rel="apple-touch-icon" href="/icono-180.png">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="BideBat"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<script>try{if(localStorage.beta==='1')document.documentElement.classList.add('r2')}catch(e){}</script><link rel="stylesheet" href="/web.css"><script defer src="/ciudad.js"></script><script defer src="/web.js"></script><script defer src="/app.js"></script><script defer src="/extras.js"></script></head>`)
+<script>try{if(localStorage.beta==='1'||location.hostname.startsWith('beta.')&&localStorage.beta!=='0')document.documentElement.classList.add('r2')}catch(e){}</script><link rel="stylesheet" href="/web.css"><script defer src="/ciudad.js"></script><script defer src="/web.js"></script><script defer src="/app.js"></script><script defer src="/extras.js"></script></head>`)
   .replace('Tiempo: Open-Meteo. App no oficial.', 'Tiempo: Open-Meteo. App no oficial.');
 // los navegadores guardan los iconos mucho tiempo: si cambia el dibujo, cambia su dirección
 const vi = createHash('sha256').update(fs.readFileSync('public/icono-512.png')).digest('hex').slice(0, 8), conV = t => t.replace(/(\/icono-[\w]+\.png)(\?v=\w+)?(?=")/g, `$1?v=${vi}`);
 h = conV(h); fs.writeFileSync('public/manifest.webmanifest', conV(lee('public/manifest.webmanifest')));
 fs.writeFileSync('public/index.html', h);
 const fijos = ['/', '/web.css', '/web.js', '/plan.js', '/tiempo.js', '/ciudad.js', '/tiendas.json', '/app.js', '/extras.js', '/lector.js', '/trenes.js', '/manifest.webmanifest', '/icono-180.png', '/icono-192.png', '/icono-512.png'], v = createHash('sha256'); for (const f of fijos) v.update(fs.readFileSync('public' + (f === '/' ? '/index.html' : f))); v.update(lee('src/sw.js'));
-fs.writeFileSync('public/sw.js', lee('src/sw.js').replace('__VERSION__', v.digest('hex').slice(0, 12)).replace('__FIJOS__', JSON.stringify(fijos)));
+const ver = v.digest('hex').slice(0, 12); fs.writeFileSync('public/web.js', lee('public/web.js').replace('__VERSION__', ver)); // la página sabe qué versión es
+fs.writeFileSync('public/sw.js', lee('src/sw.js').replace('__VERSION__', ver).replace('__FIJOS__', JSON.stringify(fijos)));
 buildSync({ bundle: true, minify: true, charset: 'utf8', format: 'esm', platform: 'neutral', target: 'es2022', external: ['cloudflare:workers'], legalComments: 'none', entryPoints: ['worker.js'], outfile: 'public/_worker.js' });
 console.log('public/ listo');

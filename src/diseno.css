@@ -64,3 +64,5 @@ html.r2.r2.r2:not(.wide){& #dock{border:var(--bo);border-bottom:0;box-shadow:non
 html.r2.r2.r2.r2.r2{& #ajustes.mide>.card{border-color:transparent}& .reloj+.ops button{padding-left:7px;padding-right:7px;font-size:14px}& .menu button{box-shadow:0 3px 0 var(--tz)}& #irA em{padding:5px 9px 2px}}
 html.r2.r2.r2.r2.r2.wide{& #irA{background:var(--az);color:#1d1836;white-space:nowrap;box-shadow:var(--som)}& #irA svg,& #tools button svg,& .mo svg{stroke:#1d1836}& #tools button,& .mo button{background:var(--sup)!important;color:var(--tx)!important;border:var(--bo);box-shadow:var(--som)}&.dark #tools button svg,&.dark .mo svg{stroke:var(--tx)}& .mo [aria-pressed=true]{background:var(--az)!important;color:#1d1836!important}&.dark .mo [aria-pressed=true] svg{stroke:#1d1836}& #dock .card{border:var(--bo)}& .chips{align-items:center}}
 html.r2.r2.r2.r2.r2 .masl button:last-child:nth-child(3n+1){grid-column:1/-1;display:flex;align-items:center;justify-content:center;padding:9px}
+html.r2.r2.r2.r2.r2.wide #sheet{border:var(--bo);border-radius:26px;box-shadow:var(--som);bottom:20px}
+html.r2.r2.r2.r2.r2.wide{& .nx i{background:var(--sup)}}
