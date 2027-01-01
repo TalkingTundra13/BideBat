@@ -2,6 +2,7 @@
 const L = [
   ['1 de enero', [
     ...(location.hostname.startsWith('beta.') ? [['Ciudad de película', 'Sol y sombras de verdad, colores vivos y trazo de dibujo animado.', 1]] : []),
+    ...(location.hostname.startsWith('beta.') ? [['Trackpad', 'Gira e inclina el mapa con dos dedos, y pellizca para acercar donde apuntas.', 1]] : []),
     ['Anúnciate en el Kursaal', 'Las empresas ya pueden enviar su vídeo desde Ajustes.', 0],
     ['El marcador de la Real', 'Resultados de verdad en Anoeta, y fuegos azules y blancos con cada gol.', 1],
     ['Todos tus viajes', 'El historial de tus alquileres, por meses.', 0]]],
