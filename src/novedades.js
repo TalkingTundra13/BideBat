@@ -4,6 +4,7 @@ const L = [
   ['1 de enero', [
     ...(PRUEBAS ? [['Ciudad de película', 'Sol y sombras de verdad, colores vivos y trazo de dibujo animado.', 1]] : []),
     ['Trackpad', 'Gira e inclina el mapa con dos dedos, y pellizca para acercar donde apuntas.', 1],
+    ['Qué bus es', 'Toca el número de un bus de Dbus y verás su modelo.', 1],
     ['El Kursaal, animado', 'Dibujos de la ciudad en las pantallas grandes cuando no hay anuncios.', 1],
     ['Banners en el Kursaal', 'Las empresas también pueden poner una imagen en la pantalla alargada, quieta o en movimiento.', 0],
     ['El Kursaal suena', 'Acércate y oirás el vídeo, bajito. Se quita con un botón.', 0],

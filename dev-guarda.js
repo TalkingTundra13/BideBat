@@ -9,7 +9,7 @@ async function prueba(g, codigo, ip, l) {
     // se apunta como fallo antes de comprobarlo; si acierta, se descuenta
     const v = t - f.hasta > 1728e5 ? 0 : f.v, n = (t - f.u > 864e5 ? 0 : f.n) + 1; await g.put('f', n >= 10 ? { n: 0, v: v + 1, hasta: t + Math.min(432e5, 9e5 * 2 ** v), u: t } : { n, v, hasta: f.hasta, u: t });
     const h = await huella(codigo, c.sal); let d = h.length ^ c.h.length; for (let i = 0; i < h.length; i++) d |= h.charCodeAt(i) ^ c.h.charCodeAt(i); if (d) return {};
-    const q = await g.get('f'); await g.put('f', n >= 10 ? f : { ...q, n: Math.max(0, q.n - 1) }); return { k: await g.get('k') };
+    const q = await g.get('f'); await g.put('f', n >= 10 ? f : { ...q, n: Math.max(0, q.n - 1) }); l.get(ip)?.pop(); return { k: await g.get('k') }; // los aciertos no cuentan para el límite por minuto
 }
 export const DEV = {
   // cada enlace vale una vez. Al poner un código nuevo se cierran las sesiones abiertas con el anterior

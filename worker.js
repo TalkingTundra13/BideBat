@@ -1,6 +1,6 @@
 import { bicis, lee as galletaDe } from './bicis.js';
 import { Control, estado, pagina, paginaActiva, vale } from './control.js';
-import { puerta } from './dev.js';
+import { gasta, puerta } from './dev.js';
 import { anuncios } from './anuncios.js';
 import { partido } from './partido.js';
 import { estaticos } from './estaticos.js';
@@ -27,7 +27,7 @@ export { Control };
 export default {
   async fetch(pide, env, ctx) {
     const u = new URL(pide.url);
-    const dev = RAMA === 'dev' || u.hostname === DEV; if (dev) { const no = await puerta(pide, env, u); if (no) return no; } // primero, el código
+    const dev = RAMA === 'dev' || u.hostname === DEV; if (dev) { const no = await puerta(pide, env, u); if (no) return no; if (env.ASSETS && !/^\/([abfr]\/|activar)/.test(u.pathname)) { const e = await estado(env); if (!e.m) return gasta(pide, await env.ASSETS.fetch(pide)); } } // primero, el código
     const beta = dev || u.hostname === BETA; if (beta && /^\/[ab]\//.test(u.pathname)) return porLaPrincipal(pide, u);
     if (u.pathname.startsWith('/a/')) return anuncios(pide, env, ctx, u);
     if (u.pathname.startsWith('/b/')) return bicis(pide, env, u.pathname.slice(3)); if (u.pathname === '/activar') return paginaActiva(); const e = await estado(env), cerrada = beta ? e.m && await cerradaEnBeta(pide, u) : e.m && !await vale(env, 'dueno', galletaDe(pide, '__Host-bbo'), e);
