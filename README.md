@@ -53,6 +53,7 @@ El dueño tiene una cuenta propia, solo de BideBat, que no se envía al servicio
 - `src/`: el código. `src/mapa/` es el mapa 3D ya compilado.
 - `public/`: lo que se publica. Se genera con `npm run build`.
 - `anuncios.js` y `anuncios-guarda.js`: las solicitudes de `/anunciate`. Con el secreto `RESEND_KEY` (de resend.com) en el proyecto de Pages, avisan por correo de cada solicitud nueva.
+- `dev.js` y `dev-guarda.js`: la web de la rama `dev` pide un código. Se elige con un enlace de un solo uso (`DEV_ACTIVA`, en el entorno de vistas previas).
 - `worker.js`, `bicis.js` y `control.js`: el servidor.
 
 ## Datos

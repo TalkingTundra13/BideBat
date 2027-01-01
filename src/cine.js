@@ -1,8 +1,9 @@
 // Vídeo en las pantallas del Kursaal, de momento solo en la beta. El archivo lo elige cada uno y se queda en su dispositivo: no se sube a ningún sitio.
 import { t as tr } from './idioma.js';
+import { PRUEBAS } from './rama.js';
 import { banners } from './banner.js';
 import { alKursaal } from './nochevieja.js';
-export const hayCine = () => location.hostname.startsWith('beta.');
+export const hayCine = () => PRUEBAS;
 const base = () => new Promise((si, no) => { const p = indexedDB.open('cine', 1); p.onupgradeneeded = () => p.result.createObjectStore('v'); p.onsuccess = () => si(p.result); p.onerror = () => no(p.error); });
 const caja = async (modo, f) => { const b = await base(); try { return await new Promise((si, no) => { const x = b.transaction('v', modo), r = f(x.objectStore('v')); x.oncomplete = () => si(r.result); x.onerror = x.onabort = () => no(x.error); }); } finally { b.close(); } };
 const guarda = v => { try { localStorage.setItem('cine', v); } catch { } }; let video = null, url = '', propio = false, para = false; // propio: lo ha elegido esta persona y manda sobre el anuncio de todos

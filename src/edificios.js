@@ -49,8 +49,9 @@ import { interiores } from './interior.js';
 import { vida } from './vida.js';
 import { kursaal, esKursaal } from './kursaal.js';
 import { anoeta, esAnoeta } from './anoeta.js';
+import { PRUEBAS } from './rama.js';
 import { bretxa, esBretxa, BRETXA } from './bretxa.js';
-const nueva = location.hostname.startsWith('beta.') && document.documentElement.classList.contains('r2');
+const nueva = PRUEBAS && document.documentElement.classList.contains('r2');
 const liso = document.documentElement.classList.contains('r2'); // la interfaz nueva lleva tejados más lisos
 // fachadas de verdad: arenisca de Igueldo en el ensanche; revoco, ladrillo y hormigón en los barrios; teja árabe, pizarra y grava
 const PIEDRAS = ['#e8d2a0', '#f0deb4', '#dfc592', '#f3e6c6', '#e6c9a0', '#efd9ab', '#e3d3b2', '#f6ebd2'], FACHADAS = ['#efe3cd', '#e6c48f', '#cf7f5f', '#f4ead6', '#dc9a72', '#e9d3b0', '#c4745a', '#dcd9d0', '#f6efe0', '#dcb98a', '#c9d3d6'], TEJAS = ['#cf6a45', '#db7a50', '#c05c3d', '#d6825a'], PIZ = ['#5c6b80', '#68788c', '#536075'], CUBIERTA = ['#b5aea3', '#c6beb0', '#a7a29b', '#bfab97', '#cdc5b8'];

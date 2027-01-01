@@ -1,5 +1,6 @@
 import { bicis, lee as galletaDe } from './bicis.js';
 import { Control, estado, pagina, paginaActiva, vale } from './control.js';
+import { puerta } from './dev.js';
 import { anuncios } from './anuncios.js';
 import { estaticos } from './estaticos.js';
 import { futbol } from './futbol.js';
@@ -13,7 +14,7 @@ const REGLAS = [
 ];
 // La beta (rama «beta») no tiene secretos propios: la cuenta y las bicis pasan por la web principal, que es quien los guarda.
 // Aquí se comprueba el origen, porque la principal ya solo ve el suyo.
-const PRINCIPAL = 'https://bidebat.pages.dev', BETA = 'beta.bidebat.pages.dev';
+const PRINCIPAL = 'https://bidebat.pages.dev', BETA = 'beta.bidebat.pages.dev', DEV = 'dev.bidebat.pages.dev', RAMA = typeof __RAMA__ === 'undefined' ? '' : __RAMA__;
 async function porLaPrincipal(pide, u) {
   const sitio = pide.headers.get('Sec-Fetch-Site'); if ((sitio && sitio !== 'same-origin' && sitio !== 'none') || (pide.method !== 'GET' && (pide.method !== 'POST' || pide.headers.get('Origin') !== u.origin))) return new Response('{"error":"No permitido"}', { status: 403, headers: { 'Content-Type': 'application/json' } });
   if (+(pide.headers.get('Content-Length') || 0) > (u.pathname === '/a/parte' ? 1572864 : 6000)) return new Response('{"error":"Demasiado largo"}', { status: 413, headers: { 'Content-Type': 'application/json' } });
@@ -27,7 +28,8 @@ export { Control };
 export default {
   async fetch(pide, env, ctx) {
     const u = new URL(pide.url);
-    const beta = u.hostname === BETA; if (beta && /^\/[ab]\//.test(u.pathname)) return porLaPrincipal(pide, u);
+    const dev = RAMA === 'dev' || u.hostname === DEV; if (dev) { const no = await puerta(pide, env, u); if (no) return no; } // primero, el código
+    const beta = dev || u.hostname === BETA; if (beta && /^\/[ab]\//.test(u.pathname)) return porLaPrincipal(pide, u);
     if (u.pathname.startsWith('/a/')) return anuncios(pide, env, ctx, u);
     if (u.pathname.startsWith('/b/')) return bicis(pide, env, u.pathname.slice(3)); if (u.pathname === '/activar') return paginaActiva(); const e = await estado(env), cerrada = beta ? e.m && await cerradaEnBeta(pide, u) : e.m && !await vale(env, 'dueno', galletaDe(pide, '__Host-bbo'), e);
     if (cerrada && (/^\/anunciate\b/.test(u.pathname) || u.pathname === '/' || u.pathname === '/index.html')) return pagina(e); if (cerrada && u.pathname.startsWith('/r/')) return new Response('En mantenimiento', { status: 503 });
