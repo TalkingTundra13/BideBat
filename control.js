@@ -3,6 +3,7 @@
 //  - ADMIN_ACTIVA: «caducidad.huella» del enlace de un solo uso con el que el dueño fija su correo y su contraseña (se guardan solo sus huellas).
 // La cuenta del dueño es solo de BideBat: nunca se envía al servicio de bicis.
 import { DurableObject } from 'cloudflare:workers';
+import { DEV } from './dev-guarda.js';
 import { OPS, limpia } from './anuncios-guarda.js';
 const BASE = { m: false, mensaje: '', pausa: false, desde: 0, registro: [], anuncios: [], pendientes: 0 }, cod = new TextEncoder(), hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
 const ANULA = Date.UTC(2027, 0, 3);
@@ -20,6 +21,8 @@ export class Control extends DurableObject {
   }
   // solicitudes de anuncios (anuncios.js); viven en un objeto aparte
   anuncio(op, ...a) { return Object.hasOwn(OPS, op) ? OPS[op](this.ctx.storage, ...a, ...(op === 'parte' ? [this.v ??= new Map()] : [])) : null; }
+  // el código de la web de dev (dev.js); en otro objeto
+  dev(op, ...a) { return Object.hasOwn(DEV, op) ? DEV[op](this.ctx.storage, ...a, ...(op === 'entra' ? [this.d ??= new Map()] : [])) : null; }
   async alarm() { if (await limpia(this.ctx.storage)) await this.ctx.storage.setAlarm(Date.now() + 864e5); }
   async correo() { return (await this.ctx.storage.get('o')) || ''; }
   // hasta: cuándo caduca el enlace. Los repartidos antes de ANULA no valen, ni siquiera desde una versión antigua de la web (que no manda «hasta»)

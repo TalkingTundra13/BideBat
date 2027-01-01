@@ -1,5 +1,8 @@
+import { execSync } from 'node:child_process';
 // Monta public/ a partir de src/. Uso: npm run build
 import { buildSync } from 'esbuild'; import { createHash } from 'crypto'; import fs from 'fs';
+// de qué rama sale: la de dev pide código siempre, también en las direcciones sueltas de cada publicación
+const RAMA = JSON.stringify(process.env.CF_PAGES_BRANCH || execSync('git branch --show-current', { encoding: 'utf8' }).trim());
 const lee = f => fs.readFileSync(f, 'utf8'), comun = { define: { __FECHA__: JSON.stringify(new Intl.DateTimeFormat('es-ES', { timeZone: 'Europe/Madrid', day: 'numeric', month: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date())) }, bundle: true, minify: true, charset: 'utf8', target: ['chrome90', 'safari16'], legalComments: 'none' };
 buildSync({ ...comun, entryPoints: ['src/extras.js'], outfile: 'public/extras.js' }); buildSync({ ...comun, entryPoints: ['src/planificador.js'], outfile: 'public/plan.js' }); buildSync({ ...comun, entryPoints: ['src/tiempo.js'], outfile: 'public/tiempo.js' }); buildSync({ ...comun, entryPoints: ['src/web.js'], outfile: 'public/web.js' }); buildSync({ ...comun, entryPoints: ['src/estilo.css'], outfile: 'public/web.css' }); buildSync({ ...comun, entryPoints: ['src/trenes.js'], outfile: 'public/trenes.js' }); buildSync({ ...comun, format: 'iife', globalName: 'Lector', entryPoints: ['src/lector.js'], outfile: 'public/lector.js' });
 // src/mapa/app.js es el mapa ya compilado: se le abre una puerta para que los horarios y el seguimiento puedan usarlo
@@ -102,5 +105,5 @@ fs.writeFileSync('public/anunciate.html', conV(lee('src/anunciate.html'))); { co
 const fijos = ['/', '/web.css', '/web.js', '/plan.js', '/tiempo.js', '/ciudad.js', '/tiendas.json', '/app.js', '/extras.js', '/lector.js', '/trenes.js', '/manifest.webmanifest', '/icono-180.png', '/icono-192.png', '/icono-512.png'], v = createHash('sha256'); for (const f of fijos) v.update(fs.readFileSync('public' + (f === '/' ? '/index.html' : f))); v.update(lee('src/sw.js'));
 const ver = v.digest('hex').slice(0, 12); fs.writeFileSync('public/web.js', lee('public/web.js').replace('__VERSION__', ver)); // la página sabe qué versión es
 fs.writeFileSync('public/sw.js', lee('src/sw.js').replace('__VERSION__', ver).replace('__FIJOS__', JSON.stringify(fijos)));
-buildSync({ bundle: true, minify: true, charset: 'utf8', format: 'esm', platform: 'neutral', target: 'es2022', external: ['cloudflare:workers'], legalComments: 'none', entryPoints: ['worker.js'], outfile: 'public/_worker.js' });
+buildSync({ bundle: true, minify: true, charset: 'utf8', format: 'esm', platform: 'neutral', target: 'es2022', external: ['cloudflare:workers'], define: { __RAMA__: RAMA }, legalComments: 'none', entryPoints: ['worker.js'], outfile: 'public/_worker.js' });
 console.log('public/ listo');
