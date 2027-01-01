@@ -1,6 +1,7 @@
 // Historial de cambios. Al publicar algo que se note, se añade arriba. Con un 1 al final, solo se cuenta en la interfaz nueva.
 const L = [
   ['1 de enero', [
+    ...(location.hostname.startsWith('beta.') ? [['Ciudad de película', 'Sol y sombras de verdad, colores vivos y trazo de dibujo animado.', 1]] : []),
     ['El marcador de la Real', 'Resultados de verdad en Anoeta, y fuegos azules y blancos con cada gol.', 1],
     ['Todos tus viajes', 'El historial de tus alquileres, por meses.', 0]]],
   ['31 de diciembre', [

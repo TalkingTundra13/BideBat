@@ -78,14 +78,15 @@ cambia1('línea de cerca', 'this.ribbon.w.value=Math.max(1.5,e*.003)', 'this.rib
 // si un bus va más tarde de lo previsto, se retrasan también las paradas que le quedan: antes ponía «Ya» en todas
 cambia1('paradas que faltan', 'this.ahead(e,i,t)&&n.push({stop:this.stops[r],t:this.eta(e,i)})}),n}', 'this.ahead(e,i,t)&&n.push({stop:this.stops[r],t:this.eta(e,i)})}),(r=>{r>0&&n.forEach(e=>{e.t+=r})})(n.length?t-n[0].t:0),n}tarde(e,t){let n=e.tr.pat.stops.findIndex((n,r)=>this.ahead(e,r,t));return n<0?0:Math.max(0,t-this.eta(e,n))}');
 cambia1('llegadas a una parada', 'let c=this.eta(s,a);c<n+r&&i.push({t:c,live:s.live&&!s.off&&!s.guess', 'let c=this.eta(s,a)+this.tarde(s,n);c<n+r&&i.push({t:c,live:s.live&&!s.off&&!s.guess');
-// aspecto realista (src/real.js): sin la clase «real» todo queda como estaba
+const ANTIGUA = false, CARGA_NUEVA = "document.documentElement.classList.add('r2');if(location.hostname.startsWith('beta.'))document.documentElement.classList.add('real')", CARGA_ELIGE = "try{if(localStorage.beta!=='0')document.documentElement.classList.add('r2');if(location.hostname.startsWith('beta.')&&localStorage.real!=='0'&&localStorage.ligero!=='1')document.documentElement.classList.add('real')}catch(e){document.documentElement.classList.add('r2')}";
+// aspecto realista (src/real.js): sin la clase «real» todo queda como estaba. Lo antiguo (interfaz de siempre y mapa dibujado) sigue en el código: con ANTIGUA = true aquí y en ajustes.js vuelve a poder elegirse
 cambia1('segunda pasada', 'n.updateMatrixWorld(),e.render(t,n);for(let e of P)', 'n.updateMatrixWorld(),window.BideBatReal?.render(e,t,n)||e.render(t,n);for(let e of P)');
 cambia1('clases para la segunda pasada', 'e.setPixelRatio(w2?Math.min(devicePixelRatio,1)', 'window.BideBatReal&&(window.BideBatReal.T={RT:or,DT:sl,OC:om}),e.setPixelRatio(w2?Math.min(devicePixelRatio,1)');
 cambia1('lienzo del suelo', 'function S4(e,t,n,r,i,a){let', 'function S4(e,t,n,r,i,a){window.BideBatReal&&window.BideBatReal.lienzo(e);let');
-cambia1('orilla', 'd(u,`#8ff0ee`,62),d(u,`#ffffff`,24)', 'window.BideBatReal?(d(u,`#5d7d7c`,34),d(u,`#93a6a0`,9)):(d(u,`#8ff0ee`,62),d(u,`#ffffff`,24))');
+cambia1('orilla', 'd(u,`#8ff0ee`,62),d(u,`#ffffff`,24)', 'window.BideBatReal?(d(u,`#6fc3c0`,44),d(u,`#e8f6f0`,12)):(d(u,`#8ff0ee`,62),d(u,`#ffffff`,24))');
 cambia1('grano del suelo', 'fragmentShader:w4', 'fragmentShader:window.BideBatReal?window.BideBatReal.suelo(w4):w4');
 cambia1('mar y campo', 'i=(e,t,r)=>{let i=new bs(e,t);return i.frustumCulled=!1', 'i=(e,t,r)=>{window.BideBatReal?.material(t);let i=new bs(e,t);return i.frustumCulled=!1');
-cambia1('bosques', 'j=[[.20,.80,.36]', 'j=window.BideBatReal?[[.23,.31,.14],[.29,.36,.16],[.19,.27,.13],[.34,.39,.19],[.27,.33,.17]]:[[.20,.80,.36]');
+cambia1('bosques', 'j=[[.20,.80,.36]', 'j=window.BideBatReal?[[.28,.52,.20],[.38,.60,.22],[.22,.46,.20],[.48,.64,.24],[.33,.55,.24]]:[[.20,.80,.36]');
 cambia1('copas de los parques', 'let r=A.clone()', 'let r=(window.BideBatReal?.parque(_o,Y)||A).clone()'); cambia1('hojas de los parques', 'a=new ac(r,ee,n)', 'a=new ac(r,window.BideBatReal?.hojasParque(ee)||ee,n)');
 // los edificios los construye edificios.js
 { const [mat] = uno('([\\w$]+)=class extends [\\w$]+\\{constructor\\(e\\)\\{super\\(\\),this\\.isShaderMaterial=!0', 'ShaderMaterial'), [ba] = uno('([\\w$]+)=class extends [\\w$]+\\{constructor\\(e,t,n=!1\\)\\{if\\(super\\(\\),Array\\.isArray\\(e\\)\\)throw TypeError\\(`THREE\\.BufferAttribute', 'BufferAttribute'), [dep] = uno('for\\(let t of ([\\w$]+)\\.triangulateShape\\(h,\\[\\]\\)\\)', 'triangulador'), [ct] = uno('([\\w$]+)=class extends [\\w$]+\\{constructor\\([^)]*\\)\\{super\\([^)]*\\),this\\.isCanvasTexture=!0', 'CanvasTexture');
@@ -97,7 +98,7 @@ let h = lee('src/mapa/index.html').replace('<title>CTSS</title>', '<title>BideBa
 h = h.replace('</head>', `<meta name="description" content="Bicis, buses y topos de San Sebastián en directo, en un mapa 3D. App no oficial.">
 <link rel="manifest" href="/manifest.webmanifest"><link rel="icon" type="image/png" sizes="192x192" href="/icono-192.png"><link rel="apple-touch-icon" href="/icono-180.png">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="BideBat"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<script>try{if(localStorage.beta!=='0')document.documentElement.classList.add('r2');if(location.hostname.startsWith('beta.')&&localStorage.real!=='0'&&localStorage.ligero!=='1')document.documentElement.classList.add('real')}catch(e){document.documentElement.classList.add('r2')}</script><link rel="stylesheet" href="/web.css"><script defer src="/ciudad.js"></script><script defer src="/web.js"></script><script defer src="/app.js"></script><script defer src="/extras.js"></script></head>`)
+<script>${ANTIGUA ? CARGA_ELIGE : CARGA_NUEVA}</script><link rel="stylesheet" href="/web.css"><script defer src="/ciudad.js"></script><script defer src="/web.js"></script><script defer src="/app.js"></script><script defer src="/extras.js"></script></head>`)
   .replace('Tiempo: Open-Meteo. App no oficial.', 'Tiempo: Open-Meteo. App no oficial.');
 // los navegadores guardan los iconos mucho tiempo: si cambia el dibujo, cambia su dirección
 const vi = createHash('sha256').update(fs.readFileSync('public/icono-512.png')).digest('hex').slice(0, 8), conV = t => t.replace(/(\/icono-[\w]+\.png)(\?v=\w+)?(?=")/g, `$1?v=${vi}`);

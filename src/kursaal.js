@@ -1,7 +1,7 @@
 // El Kursaal de Moneo: dos cubos de vidrio inclinados sobre una terraza de piedra, con la planta de OpenStreetMap. En Nochevieja lleva el reloj, focos y escenario; y de aquí salen los fuegos.
 import { reloj } from './nochevieja.js';
 import { hazTaller } from './taller.js';
-import { mate } from './real.js';
+import { real, mate } from './real.js';
 import { pon } from './carga.js';
 const GRANDE = [[-425, -1426], [-459, -1384], [-403, -1339], [-369, -1381]], CHICO = [[-368, -1397], [-349, -1368], [-311, -1393], [-330, -1421]], TERRAZA = [[-403, -1339], [-450, -1376], [-453, -1372], [-439, -1354], [-443, -1352], [-431, -1329], [-429, -1330], [-426, -1325], [-266, -1407], [-267, -1410], [-251, -1418], [-262, -1434], [-354, -1430], [-352, -1407], [-330, -1421], [-311, -1393], [-349, -1368], [-368, -1397], [-380, -1389], [-369, -1381]];
 const HUECOS = [[-414, -1382.5], [-339.5, -1394.5], [-352, -1379.5], [-285, -1404]]; export const esKursaal = (x, z) => HUECOS.some(h => Math.hypot(x - h[0], z - h[1]) < 5);
@@ -90,7 +90,7 @@ export function kursaal({ escena, alto, env, T, triangula, bajo, foco }) {
   else if(ti<6.5){ o=d*vec3(1.,.8,1.)*e.y*f; o.y=abs(o.y); col=mix(vec3(1.,.98,.85),vec3(1.,.5,.15),D); tam=.5; br*=1.4; }
   else { float w=fract(v*.9+q.z*7.); o=vec3(d.x*w*1.7,w*(1.-w)*4.*e.y,d.z*w*1.7); col=mix(vec3(1.,.95,.6),col,w); tam=.4; br*=.3*(1.-w)*min(1.,(e.w-v)*2.); D=0.; }
   o.y-=ti<5.5&&(ti<1.5||ti>2.5)?1.5*v*v:0.; p+=o; br*=pow(max(1.-D,0.),1.1)*(ti<5.5?.16+.84*smoothstep(.04,.42,v):.7); }
- vec4 m=viewMatrix*vec4(p,1.); gl_Position=projectionMatrix*m; gl_PointSize=clamp(tam*px/-m.z,1.6,26.)*(1.-q.y*.13); vC=vec4(col,br*(1.-q.y*.24)); }`, fragmentShader: 'varying vec4 vC; void main(){ float r=length(gl_PointCoord-.5)*2.; if(r>1.) discard; float n=1.-r; gl_FragColor=vec4((vC.rgb*n+mix(vC.rgb,vec3(1.),.5)*pow(n,6.)*.3)*vC.a*.72,1.); }' })); fuegos.frustumCulled = false; fuegos.renderOrder = 9; pon(escena, fuegos);
+ vec4 m=viewMatrix*vec4(p,1.); gl_Position=projectionMatrix*m; gl_PointSize=clamp(tam*${real ? '2.1' : '1.'}*px/-m.z,${real ? '4.' : '1.6'},${real ? '40.' : '26.'})*(1.-q.y*.13); vC=vec4(col,br*(1.-q.y*.24)); }`, fragmentShader: 'varying vec4 vC; void main(){ float r=length(gl_PointCoord-.5)*2.; if(r>1.) discard; float n=1.-r; gl_FragColor=vec4((vC.rgb*n+mix(vC.rgb,vec3(1.),.5)*pow(n,6.)*.3)*vC.a*' + (real ? '1.7' : '.72') + ',1.); }' })); fuegos.frustumCulled = false; fuegos.renderOrder = 9; pon(escena, fuegos);
   const VIVO = ['#ff4d6d', '#ffd84d', '#22b8f0', '#9a7cff', '#4fdc8b', '#ff8a2b', '#ff7ac2', '#ffffff'].map(rgb), brillo = [0, 0, 0]; let ahora = 0, son = [];
   const REAL = ['#1f6bff', '#ffffff', '#3d8bff', '#ffffff'].map(rgb); let golHasta = 0, pg = 0; window.BideBatFuegosReal = s => { golHasta = ahora + s; };
   const tira = (x, y, z, ti, h, r, dura, col) => { const i = libre; libre = (libre + 1) % NB; const c = col || VIVO[az() * 8 | 0]; A[i].set(x, y, z, ahora + .001); C[i].set(c[0], c[1], c[2], ti); E[i].set(h, r, az() * 6.28, dura); if (ti < 6) son.push([ahora + 1.15, c, Math.min(1, r / 45), x, z]); };
