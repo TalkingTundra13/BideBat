@@ -4,6 +4,7 @@ const az = Math.random, uno = l => l[az() * l.length | 0], rgb = s => { const v 
 // en la interfaz nueva todo el mundo mide lo mismo, también quien coge una bici en la estación (1,25 en construye.mjs)
 const igual = document.documentElement.classList.contains('r2');
 import './nochevieja.js';
+import { ritmoCalle } from './noche.js';
 import { pon as alMapa, cuida } from './carga.js';
 import { muneco, montado, VSM, FSM, aspecto, gesto } from './munecos.js';
 // sitios con más gente: latitud, longitud, radio en metros y cuánta
@@ -88,7 +89,7 @@ export function vida({ interior, escena, edificios, calles, playas, agua, suelo,
   let nivel = 1; const mideVida = () => { try { nivel = +(localStorage.getItem('vida') ?? 1); } catch { } }; mideVida(); addEventListener('vida', mideVida);
   // --- a qué hora y en qué época
   const quehora = () => { const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Madrid', hour: 'numeric', month: 'numeric', hourCycle: 'h23' }).formatToParts(new Date()).map(x => [x.type, x.value])); return { h: window.Ambiente.hora(+p.hour), mes: +p.month }; };
-  let H = quehora(), foco = null, R = 0, cerca = [], playa = [], locales = [], suma = 0; const ritmo = () => window.Nochevieja?.ritmo() ?? (H.h < 6 ? .07 : H.h < 7 ? .15 : H.h < 8 ? .4 : H.h < 10 ? .8 : H.h < 21 ? 1 : H.h < 23 ? .55 : .22), verano = () => H.mes > 5 && H.mes < 10, dia = () => H.h > 8 && H.h < 20 && !window.Ambiente.llueve; addEventListener('viste', () => { H = quehora(); for (const L of LOTES) { for (const p of L.l) p.vivo = false; L.lleno = false; } filas = []; foco = null; }); setInterval(() => { H = quehora(); }, 60e3);
+  let H = quehora(), foco = null, R = 0, cerca = [], playa = [], locales = [], suma = 0; const ritmo = () => window.Nochevieja?.ritmo() ?? ritmoCalle(), verano = () => H.mes > 5 && H.mes < 10, dia = () => H.h > 8 && H.h < 20 && !window.Ambiente.llueve; addEventListener('viste', () => { H = quehora(); for (const L of LOTES) { for (const p of L.l) p.vivo = false; L.lleno = false; } filas = []; foco = null; }); setInterval(() => { H = quehora(); }, 60e3);
 
   // --- lo que hay alrededor de donde se mira
   function mira(x, z, r) {
@@ -219,7 +220,7 @@ export function vida({ interior, escena, edificios, calles, playas, agua, suelo,
     if (!foco || Math.hypot(x - foco[0], zz - foco[1]) > R * .22 || Math.abs(r2 - R) > R * .3 || (L && !locs)) { const salto = !foco || Math.hypot(x - foco[0], zz - foco[1]) > R; locs = L ? 1 : 0; mira(x, zz, r2); ponSombras(); adorna(); if (salto) for (const l of LOTES) l.lleno = false; }
     // menos gente en los barrios tranquilos y mucha más donde va todo el mundo
     const w = ritmo() * nivel, f = Math.min(1, .16 + fama(x, zz) * .2 + (playa.length ? .6 : 0)) * Math.min(1, .3 + R / 330), esc = igual ? Math.max(1.75, (1.12 + Math.min(1.5, d / 800)) * 1.3) : 1.12 + Math.min(1.5, d / 800); if (++cuenta % 15 === 0) frena();
-    buses(d); if (pie) { desfila(dt); pinta(gente, dt, 'gente', gente.max * w * f * (igual && d < 130 ? .6 : 1), naceGente, esc); pinta(bicis, dt, 'bici', bicis.max * Math.max(.1 * nivel, w), (p, i) => naceRueda(p, i, bicis, 'bici'), esc); }
+    buses(d); if (pie) { desfila(dt); pinta(gente, dt, 'gente', gente.max * w * f * (igual && d < 130 ? .6 : 1), naceGente, esc); pinta(bicis, dt, 'bici', bicis.max * Math.max(.03 * nivel, w), (p, i) => naceRueda(p, i, bicis, 'bici'), esc); }
     const c = Math.min(1, R / 380) * (H.h < 6 ? .12 * nivel : w); pinta(coches, dt, 'coche', Math.max(3, coches.max * c), (p, i) => naceRueda(p, i, coches, 'coche'), 1.05 + Math.min(.5, d / 1800)); pinta(furgos, dt, 'coche', Math.max(1, furgos.max * c), (p, i) => naceRueda(p, i, furgos, 'coche'), 1.05 + Math.min(.5, d / 1800));
   };
   window.BideBatVida = () => ({ gente: gente.l.filter(p => p.vivo).length, modos: gente.l.reduce((a, p) => { if (p.vivo) a[p.modo] = (a[p.modo] || 0) + 1; return a; }, {}), coches: coches.l.filter(p => p.vivo).length, bicis: bicis.l.filter(p => p.vivo).length, cupo: gente.m.count, gestos: gente.l.reduce((a, p) => { if (p.vivo) a[p.ge] = (a[p.ge] || 0) + 1; return a; }, {}), vertices: gente.vert?.(), sombras: sombras.m.count });
