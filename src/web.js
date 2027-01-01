@@ -8,6 +8,7 @@ import './ambiente.js';
 import './ajustes.js';
 import './diseno.js';
 import './movimiento.js';
+import './cine.js';
 
 const ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), movil = ios || /Android/i.test(ua);
 
