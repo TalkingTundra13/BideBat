@@ -1,6 +1,7 @@
 import { bicis, lee as galletaDe } from './bicis.js';
 import { Control, estado, pagina, paginaActiva, vale } from './control.js';
 import { anuncios } from './anuncios.js';
+import { partido } from './partido.js';
 import { estaticos } from './estaticos.js';
 
 // Sirve la web y hace de intermediario con las fuentes que no aceptan llamadas de un navegador.
@@ -30,6 +31,7 @@ export default {
     if (u.pathname.startsWith('/b/')) return bicis(pide, env, u.pathname.slice(3)); if (u.pathname === '/activar') return paginaActiva(); const e = await estado(env), cerrada = beta ? e.m && await cerradaEnBeta(pide, u) : e.m && !await vale(env, 'dueno', galletaDe(pide, '__Host-bbo'), e);
     if (cerrada && (/^\/anunciate\b/.test(u.pathname) || u.pathname === '/' || u.pathname === '/index.html')) return pagina(e); if (cerrada && u.pathname.startsWith('/r/')) return new Response('En mantenimiento', { status: 503 });
     if (!u.pathname.startsWith('/r/')) return env.ASSETS ? env.ASSETS.fetch(pide) : estaticos(pide, env);
+    if (u.pathname === '/r/real') { const s = pide.headers.get('Sec-Fetch-Site'); if (pide.method !== 'GET' || (s && s !== 'same-origin' && s !== 'none')) return new Response('No permitido', { status: 403 }); try { return new Response(JSON.stringify(await partido(ctx)), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' } }); } catch { return new Response('{"error":"Sin marcador"}', { status: 502, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } }); } }
     const destino = u.pathname.slice(3), regla = REGLAS.find(r => r[0].test(destino));
     if (pide.method !== 'GET') return new Response('Solo GET', { status: 405 }); if (!regla) return new Response('No permitido', { status: 403 });
     if (pide.headers.get('Sec-Fetch-Site') && pide.headers.get('Sec-Fetch-Site') !== 'same-origin') return new Response('No permitido', { status: 403 });
