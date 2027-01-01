@@ -1,8 +1,8 @@
-// Trackpad (beta): dos dedos giran e inclinan el mapa, con mayúsculas lo mueven, y pellizcar acerca hacia el cursor.
+// Trackpad: dos dedos giran e inclinan el mapa, con mayúsculas lo mueven, y pellizcar acerca hacia el cursor.
 // En Safari también se gira torciendo los dedos; los demás navegadores no cuentan ese gesto a las webs.
 // La rueda del ratón sigue acercando y alejando, como siempre.
 import { t as tr } from './idioma.js';
-export const hayPad = () => location.hostname.startsWith('beta.') && matchMedia('(any-pointer:fine)').matches && !/iPhone|iPad|Android/.test(navigator.userAgent);
+export const hayPad = () => matchMedia('(any-pointer:fine)').matches && !/iPhone|iPad|Android/.test(navigator.userAgent);
 export const padModo = () => { try { return localStorage.getItem('pad') || 'gira'; } catch { return 'gira'; } };
 // ¿Es la rueda de un ratón? Va a saltos de 120 y solo en vertical. Se decide al empezar el gesto y no cambia hasta que se para.
 export const esRueda = e => e.deltaMode !== 0 || (!e.deltaX && Math.abs(e.wheelDeltaY || 0) >= 120 && Math.abs(e.wheelDeltaY) % 120 === 0 && e.wheelDeltaY !== -3 * e.deltaY);

@@ -1,5 +1,5 @@
 // Guarda la app para que abra al instante y sin conexión. Los datos en directo nunca se guardan.
-const V = 'bidebat-66bad47d4304', FIJOS = ["/","/web.css","/web.js","/plan.js","/tiempo.js","/ciudad.js","/tiendas.json","/app.js","/extras.js","/lector.js","/trenes.js","/manifest.webmanifest","/icono-180.png","/icono-192.png","/icono-512.png"];
+const V = 'bidebat-d430adfd95f1', FIJOS = ["/","/web.css","/web.js","/plan.js","/tiempo.js","/ciudad.js","/tiendas.json","/app.js","/extras.js","/lector.js","/trenes.js","/manifest.webmanifest","/icono-180.png","/icono-192.png","/icono-512.png"];
 self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(FIJOS.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.startsWith('bidebat-') && n !== V).map(n => caches.delete(n)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
