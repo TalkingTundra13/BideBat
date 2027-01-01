@@ -4,6 +4,13 @@ import { lee } from './bicis.js';
 import { MAXIMO, TROZO } from './anuncios-guarda.js';
 const di = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'Cache-Control': 'no-store', 'Content-Type': 'application/json; charset=utf-8', 'X-Content-Type-Options': 'nosniff' } }), mal = (t, s = 400) => di({ error: t }, s);
 const azar = n => [...crypto.getRandomValues(new Uint8Array(n))].map(x => x.toString(16).padStart(2, '0')).join(''), ID = /^[0-9a-f]{16}$/;
+// avisa por correo de que hay una solicitud nueva, sin datos de contacto: esos solo se ven en el panel. Necesita el secreto RESEND_KEY en Cloudflare
+const BUZON = 'contacto.bidebat@gmail.com';
+async function avisa(env, id, empresa) {
+  if (!env.RESEND_KEY) return; try {
+    const r = await fetch('https://api.resend.com/emails', { method: 'POST', signal: AbortSignal.timeout(15000), headers: { Authorization: 'Bearer ' + env.RESEND_KEY, 'Content-Type': 'application/json', 'Idempotency-Key': 'anuncio-' + id }, body: JSON.stringify({ from: 'BideBat <onboarding@resend.dev>', to: [BUZON], subject: `Nuevo anuncio por revisar: ${empresa.replace(/\s+/g, ' ')}`, text: `${empresa} ha enviado un vídeo para el Kursaal.\n\nPara verlo y decidir, abre https://bidebat.pages.dev y entra en Mi cuenta, Panel de control, Anuncios de empresas.` }) });
+    if (!r.ok) console.error('correo', r.status, (await r.text()).slice(0, 200)); } catch (x) { console.error('correo', x.message); }
+}
 // deja en el estado general lo que se emite y cuántas solicitudes esperan, para no preguntar dos veces
 const apunta = (env, r, que) => cambia(env, { anuncios: r.emite, pendientes: r.pendientes }, que);
 
@@ -26,7 +33,7 @@ export async function anuncios(pide, env, ctx, u) {
     return r === 'muchos' ? mal('Ya tienes 3 solicitudes en espera. Te contestaremos pronto.', 429) : r ? mal('Ahora mismo hay demasiadas solicitudes. Prueba mañana.', 503) : di({ id, clave, trozo: TROZO });
   }
   const id = s('id', 16), clave = await firmaDe(env, 'ad:' + s('clave', 64)); if (!ID.test(id)) return mal('No existe.', 404);
-  if (ruta === 'listo') { const r = await op('listo', id, clave); if (r.error) return mal(r.error); await apunta(env, r); return di({ estado: 'espera' }); }
+  if (ruta === 'listo') { const r = await op('listo', id, clave); if (r.error) return mal(r.error); await apunta(env, r); if (r.nueva) ctx.waitUntil(avisa(env, id, r.nueva)); return di({ estado: 'espera' }); }
   if (ruta === 'mira') { const r = await op('mira', id, clave); return r ? di(r) : mal('No existe.', 404); }
   if (ruta === 'retira') { const r = await op('retira', id, clave); if (!r) return mal('No existe.', 404); await apunta(env, r); return di({ bien: true }); }
   return mal('No existe', 404);

@@ -21,7 +21,7 @@ export const OPS = {
     for (let n = 0; n < a.partes; n++) if ((await g.get(`v:${id}:${k(n)}`))?.byteLength !== (n === a.partes - 1 ? a.tam - n * TROZO : TROZO)) return { error: 'Falta una parte del vídeo. Vuelve a enviarlo.' };
     const c = await g.get(`v:${id}:000`), t = String.fromCharCode(...c.subarray(4, 8)) === 'ftyp' ? 'video/mp4' : c[0] === 26 && c[1] === 69 && c[2] === 223 && c[3] === 163 ? 'video/webm' : ''; // se mira el contenido, no lo que diga el navegador
     if (!t) { await sinVideo(g, a); await g.delete('a:' + id); return { error: 'Ese archivo no es un vídeo MP4 o WebM.' }; }
-    await g.put('a:' + id, { ...a, tipo: t, estado: 'espera', t: Date.now() }); return resumen(g);
+    await g.put('a:' + id, { ...a, tipo: t, estado: 'espera', t: Date.now() }); return { ...await resumen(g), nueva: a.empresa };
   },
   async mira(g, id, clave) { const a = await mia(g, id, clave); return a ? { estado: a.estado, motivo: a.motivo || '', empresa: a.empresa } : null; },
   async retira(g, id, clave) { const a = await mia(g, id, clave); if (!a) return null; await sinVideo(g, a); await g.delete('a:' + id); return resumen(g); },
