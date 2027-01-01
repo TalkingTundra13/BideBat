@@ -31,7 +31,7 @@ function pon() {
     if (e.ctrlKey) { eje = bajo(e.clientX, e.clientY); q.zoom += acota(dy, -60, 60) * .0105; return mueve(); }
     if (e.shiftKey || modo === 'mueve') { q.x += dx; q.z += dy; return mueve(); }
     // si el gesto va claramente en una dirección, la otra no molesta
-    sx = sx * .9 + Math.abs(dx); sy = sy * .9 + Math.abs(dy); eje = null; q.az += sy > sx * 2.5 ? 0 : dx * .0046; q.pol += sx > sy * 1.6 ? 0 : dy * .0032; mueve(); if (nuevo) avisa();
+    sx = sx * .9 + Math.abs(dx); sy = sy * .9 + Math.abs(dy); eje = null; q.az -= sy > sx * 2.5 ? 0 : dx * .0046; q.pol += sx > sy * 1.6 ? 0 : dy * .0032; mueve(); if (nuevo) avisa();
   }, { capture: true, passive: false });
   // Safari: pellizcar y torcer a la vez
   for (const k of ['gesturestart', 'gesturechange', 'gestureend']) addEventListener(k, e => {
