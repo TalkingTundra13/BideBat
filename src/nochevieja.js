@@ -9,6 +9,7 @@ function cuenta() {
 const cambia = () => { window.oficial?.mapa?.ambiente(); dispatchEvent(new Event('viste')); };
 const N = window.Nochevieja = {
   anio: 2027, get t() { return cuenta(); }, get prueba() { return !!sim; },
+  /** de las once de la noche a las seis: fuera de ahí, ni gorros ni cohetes */ get fiestas() { const t = cuenta(); return t !== null && t >= -3600 && t < 21600; },
   get prepara() { const t = cuenta(); return t !== null && t >= -3600 && t < 0; }, get fiesta() { const t = cuenta(); return t !== null && t >= 0 && t < 21600; },
   /** desde las once hasta la una y media no duerme nadie */ get despiertos() { const t = cuenta(); return t !== null && t >= -3600 && t < 5400; },
   /** cuánta gente hay en la calle; null: lo normal */ ritmo() { const t = cuenta(); if (t === null || t < -3600 || t >= 23400) return null; return t < 5400 ? 1.2 : Math.max(.14, 1 - (t - 5400) / 16200 * .85); },
