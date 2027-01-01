@@ -7,7 +7,7 @@ const caja = async (modo, f) => { const b = await base(); try { return await new
 const guarda = v => { try { localStorage.setItem('cine', v); } catch { } }; let video = null, url = '', propio = false, para = false; // propio: lo ha elegido esta persona y manda sobre el anuncio de todos
 function apaga() { window.BideBatCine?.(null); propio = false; if (video) { video.pause(); video.removeAttribute('src'); video.load(); } if (url) URL.revokeObjectURL(url); video = null; url = ''; }
 // El anuncio de BideBat: lo ve todo el mundo mientras esté encendido en el panel. Se descarga solo cuando el Kursaal está cerca.
-let baja = null; export function anuncio(si) { if (!hayCine()) return; para = !!si; if (!para) { if (!propio && video) apaga(); return; } if (baja) return; baja = setInterval(async () => {
+let baja = null; export function anuncio(si) { para = !!si; if (!para) { if (!propio && video) apaga(); return; } if (baja) return; baja = setInterval(async () => {
   if (!para || video || document.hidden || !window.BideBatCine || document.documentElement.classList.contains('low')) return; const c = window.oficial?.mapa?.cam?.position; if (!c || Math.hypot(c.x + 414, c.z + 1382) > 1500) return;
   const v = document.createElement('video'); v.muted = v.defaultMuted = true; v.volume = 0; v.loop = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('muted', ''); v.src = '/anuncio.mp4'; video = v; try { await v.play(); if (video === v && para && !propio) window.BideBatCine(v); } catch (x) { console.warn('Anuncio', x.message); if (video === v) video = null; clearInterval(baja); baja = null; setTimeout(() => anuncio(para), 60000); }
 }, 1500); }
