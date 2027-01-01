@@ -22,7 +22,7 @@ export { Control };
 export default {
   async fetch(pide, env, ctx) {
     const u = new URL(pide.url);
-    const beta = u.hostname === BETA; if (beta && u.pathname.startsWith('/b/')) return porLaPrincipal(pide, u); if (beta && u.pathname === '/activar') return Response.redirect(PRINCIPAL + '/activar', 302);
+    const beta = u.hostname === BETA; if (beta && u.pathname.startsWith('/b/')) return porLaPrincipal(pide, u);
     if (u.pathname.startsWith('/b/')) return bicis(pide, env, u.pathname.slice(3)); if (u.pathname === '/activar') return paginaActiva(); const e = await estado(env), cerrada = !beta && e.m && !await vale(env, 'dueno', galletaDe(pide, '__Host-bbo'), e);
     if (cerrada && (u.pathname === '/' || u.pathname === '/index.html')) return pagina(e); if (cerrada && u.pathname.startsWith('/r/')) return new Response('En mantenimiento', { status: 503 });
     if (!u.pathname.startsWith('/r/')) return env.ASSETS ? env.ASSETS.fetch(pide) : estaticos(pide, env);
