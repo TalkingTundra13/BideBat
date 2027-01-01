@@ -85,13 +85,15 @@ if (movil && !instalada && guardaSes() !== '1') addEventListener('DOMContentLoad
 // la pantalla de carga se borra en cuanto termina de desvanecerse
 addEventListener('DOMContentLoaded', () => { const l = document.getElementById('load'); if (!l) return; const o = new MutationObserver(() => { if (l.classList.contains('ok')) { o.disconnect(); setTimeout(() => l.remove(), 700); } }); o.observe(l, { attributes: true, attributeFilter: ['class'] }); });
 
-// iPhone instalada con la hora encima del mapa: a veces la ventana se queda corta por abajo, justo lo que mide esa
-// franja. Si pasa, se alarga todo hasta el alto real de la pantalla (también lo que el mapa cree que mide).
+// iPhone instalada con la hora encima del mapa: según la versión de iOS, la ventana se queda corta por abajo justo lo que mide esa franja, o llega
+// hasta el final aunque diga que no. Por eso no se pregunta cuánto mide: se pone algo pegado abajo y se mira dónde cae. Si falta un trozo, se alarga todo.
 if (ios && navigator.standalone === true) {
-  const h = document.documentElement; h.classList.add('ios-app');
+  const h = document.documentElement, sonda = document.createElement('div'); let alto = 0, antes = ''; h.classList.add('ios-app'); sonda.style.cssText = 'position:fixed;inset:0;visibility:hidden;pointer-events:none;z-index:-1';
+  Object.defineProperty(window, 'innerHeight', { configurable: true, get: () => alto || h.clientHeight });
   const ajusta = () => {
-    const v = h.clientHeight, d = matchMedia('(orientation:portrait)').matches ? screen.height - v : 0, falta = d > 0 && d < 100 ? d : 0;
-    h.style.setProperty('--falta', falta + 'px'); Object.defineProperty(window, 'innerHeight', { configurable: true, get: () => h.clientHeight + falta });
+    if (!sonda.isConnected) (document.body || h).append(sonda); const v = sonda.getBoundingClientRect().bottom || h.clientHeight, d = matchMedia('(orientation:portrait)').matches ? screen.height - v : 0, falta = d > 1 && d < 100 ? d : 0;
+    alto = Math.round(v + falta); const k = `${falta} ${alto}`; if (k === antes) return false; antes = k; h.style.setProperty('--falta', falta + 'px'); h.style.setProperty('--pantalla', alto + 'px'); return true;
   };
-  ajusta(); addEventListener('resize', ajusta); addEventListener('orientationchange', () => setTimeout(() => dispatchEvent(new Event('resize')), 300));
+  const otra = () => { if (ajusta()) dispatchEvent(new Event('resize')); }; ajusta(); addEventListener('resize', ajusta); addEventListener('DOMContentLoaded', otra); addEventListener('load', otra); addEventListener('pageshow', otra);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { setTimeout(otra, 60); setTimeout(otra, 600); } }); addEventListener('orientationchange', () => setTimeout(() => { ajusta(); dispatchEvent(new Event('resize')); }, 300)); setTimeout(otra, 1500);
 }
