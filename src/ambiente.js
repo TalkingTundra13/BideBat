@@ -8,6 +8,6 @@ window.Ambiente = {
   est, alt: (v, sol) => window.Nochevieja?.prueba ? -35 : est.hora ? sol(new Date(Date.now() + (est.hora - ahora()) * 3600e3)) : v, hora: h => window.Nochevieja?.prueba ? (window.Nochevieja.t < 0 ? 23 : 0) : est.hora ? Math.floor(est.hora) : h,
   cielo(k) { k = est.tiempo || k; if (k !== cielo) { cielo = k; avisa(); } return k; },
   cal(c) { if (window.Nochevieja?.t != null) { c.fest = 'navidad'; c.fireworks = false; } if (c.fest !== fiesta) { fiesta = c.fest; avisa(); } return c; },
-  get llueve() { return cielo === 'lluvia' || cielo === 'tormenta'; }, get fiesta() { return fiesta; },
+  ahora, get tiempo() { return cielo; }, get llueve() { return cielo === 'lluvia' || cielo === 'tormenta'; }, get fiesta() { return fiesta; },
   pon(k, v) { const a = est[k]; est[k] = v; try { v ? localStorage.setItem('amb:' + k, v) : localStorage.removeItem('amb:' + k); } catch { } window.oficial?.mapa?.ambiente(); if (k !== 'hora' || !a !== !v || Math.floor(a) !== Math.floor(v)) avisa(); },
 };

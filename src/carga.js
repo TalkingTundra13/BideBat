@@ -1,7 +1,7 @@
 // Para que no dé tirones: lo secundario entra en el mapa poco a poco, cuando la gráfica ya lo tiene listo, y si aun así va justa se baja la resolución.
 const cola = []; let escena = null, andando = false;
 export const pon = (e, m) => { escena = e; cola.push(m); return m; };
-async function vacia(r, cam) { while (cola.length) { const m = cola.shift(); try { await Promise.race([r.compileAsync(m, cam, escena), new Promise(s => setTimeout(s, 4000))]); } catch (e) { console.warn('Carga', e.message); } escena.add(m); await new Promise(s => requestAnimationFrame(s)); } andando = false; }
+async function vacia(r, cam) { while (cola.length) { const m = cola.shift(); try { const q = window.BideBatReal?.rt; if (q) r.setRenderTarget(q); const pr = r.compileAsync(m, cam, escena); if (q) r.setRenderTarget(null); await Promise.race([pr, new Promise(s => setTimeout(s, 4000))]); } catch (e) { console.warn('Carga', e.message); } escena.add(m); await new Promise(s => requestAnimationFrame(s)); } andando = false; }
 const PASOS = [1, .85, .72, .6]; let base = 0, paso = 0, medio = 16, ult = 0, cuando = 0, malo = 0, veces = 0;
 export function cuida(r, cam) { // se llama en cada imagen
   const t = performance.now(), dt = t - ult; ult = t; if (!base) { base = r.getPixelRatio(); cuando = t + 2500; } if (cola.length && !andando) { andando = true; setTimeout(() => vacia(r, cam), 60); }
