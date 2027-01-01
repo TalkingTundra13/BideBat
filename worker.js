@@ -18,12 +18,14 @@ async function porLaPrincipal(pide, u) {
   try { const r = await fetch(PRINCIPAL + u.pathname, { method: pide.method, headers: h, redirect: 'manual', body: pide.method === 'POST' ? await pide.text() : undefined, signal: AbortSignal.timeout(28000) }), s = new Headers({ 'Cache-Control': 'no-store', 'Content-Type': r.headers.get('Content-Type') || 'application/json', 'X-Content-Type-Options': 'nosniff' }); for (const c of r.headers.getSetCookie()) s.append('Set-Cookie', c); return new Response(r.body, { status: r.status, headers: s }); }
   catch { return new Response('{"error":"No hay respuesta. Mira tu cuenta antes de volver a intentarlo."}', { status: 504, headers: { 'Content-Type': 'application/json' } }); }
 }
+// en mantenimiento, la principal dice si quien pregunta es el dueño; la beta no puede comprobar el pase
+async function cerradaEnBeta(pide, u) { if (u.pathname !== '/' && u.pathname !== '/index.html' && !u.pathname.startsWith('/r/')) return false; try { const r = await fetch(PRINCIPAL + '/b/estado', { headers: { Accept: 'application/json', Cookie: pide.headers.get('Cookie') || '' }, signal: AbortSignal.timeout(8000) }); return (await r.json()).mantenimiento !== false; } catch { return true; } }
 export { Control };
 export default {
   async fetch(pide, env, ctx) {
     const u = new URL(pide.url);
     const beta = u.hostname === BETA; if (beta && u.pathname.startsWith('/b/')) return porLaPrincipal(pide, u);
-    if (u.pathname.startsWith('/b/')) return bicis(pide, env, u.pathname.slice(3)); if (u.pathname === '/activar') return paginaActiva(); const e = await estado(env), cerrada = !beta && e.m && !await vale(env, 'dueno', galletaDe(pide, '__Host-bbo'), e);
+    if (u.pathname.startsWith('/b/')) return bicis(pide, env, u.pathname.slice(3)); if (u.pathname === '/activar') return paginaActiva(); const e = await estado(env), cerrada = beta ? e.m && await cerradaEnBeta(pide, u) : e.m && !await vale(env, 'dueno', galletaDe(pide, '__Host-bbo'), e);
     if (cerrada && (u.pathname === '/' || u.pathname === '/index.html')) return pagina(e); if (cerrada && u.pathname.startsWith('/r/')) return new Response('En mantenimiento', { status: 503 });
     if (!u.pathname.startsWith('/r/')) return env.ASSETS ? env.ASSETS.fetch(pide) : estaticos(pide, env);
     const destino = u.pathname.slice(3), regla = REGLAS.find(r => r[0].test(destino));
