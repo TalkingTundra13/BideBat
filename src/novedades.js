@@ -1,6 +1,7 @@
 // Historial de cambios. Al publicar algo que se note, se añade arriba. Con un 1 al final, solo se cuenta en la interfaz nueva.
 const L = [
   ['1 de enero', [
+    ['Anúnciate en el Kursaal', 'Las empresas ya pueden enviar su vídeo desde Ajustes.', 0],
     ['Todos tus viajes', 'El historial de tus alquileres, por meses.', 0]]],
   ['31 de diciembre', [
     ['Nochevieja en el Kursaal', 'Cuenta atrás, fuegos hasta las seis y toda la ciudad de fiesta.', 1],

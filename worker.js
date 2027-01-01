@@ -1,5 +1,6 @@
 import { bicis, lee as galletaDe } from './bicis.js';
 import { Control, estado, pagina, paginaActiva, vale } from './control.js';
+import { anuncios } from './anuncios.js';
 import { estaticos } from './estaticos.js';
 
 // Sirve la web y hace de intermediario con las fuentes que no aceptan llamadas de un navegador.
@@ -13,20 +14,21 @@ const REGLAS = [
 const PRINCIPAL = 'https://bidebat.pages.dev', BETA = 'beta.bidebat.pages.dev';
 async function porLaPrincipal(pide, u) {
   const sitio = pide.headers.get('Sec-Fetch-Site'); if ((sitio && sitio !== 'same-origin' && sitio !== 'none') || (pide.method !== 'GET' && (pide.method !== 'POST' || pide.headers.get('Origin') !== u.origin))) return new Response('{"error":"No permitido"}', { status: 403, headers: { 'Content-Type': 'application/json' } });
-  if (+(pide.headers.get('Content-Length') || 0) > 4000) return new Response('{"error":"Demasiado largo"}', { status: 413, headers: { 'Content-Type': 'application/json' } });
-  const h = new Headers({ Accept: 'application/json' }); for (const k of ['Cookie', 'Content-Type']) if (pide.headers.has(k)) h.set(k, pide.headers.get(k)); if (pide.method === 'POST') h.set('Origin', PRINCIPAL);
-  try { const r = await fetch(PRINCIPAL + u.pathname, { method: pide.method, headers: h, redirect: 'manual', body: pide.method === 'POST' ? await pide.text() : undefined, signal: AbortSignal.timeout(28000) }), s = new Headers({ 'Cache-Control': 'no-store', 'Content-Type': r.headers.get('Content-Type') || 'application/json', 'X-Content-Type-Options': 'nosniff' }); for (const c of r.headers.getSetCookie()) s.append('Set-Cookie', c); return new Response(r.body, { status: r.status, headers: s }); }
+  if (+(pide.headers.get('Content-Length') || 0) > (u.pathname === '/a/parte' ? 1572864 : 6000)) return new Response('{"error":"Demasiado largo"}', { status: 413, headers: { 'Content-Type': 'application/json' } });
+  const h = new Headers({ Accept: 'application/json' }); for (const k of ['Cookie', 'Content-Type', 'Range', 'X-Clave']) if (pide.headers.has(k)) h.set(k, pide.headers.get(k)); if (pide.method === 'POST') h.set('Origin', PRINCIPAL);
+  try { const r = await fetch(PRINCIPAL + u.pathname + u.search, { method: pide.method, headers: h, redirect: 'manual', body: pide.method === 'POST' ? await pide.arrayBuffer() : undefined, signal: u.pathname.startsWith('/a/video/') ? undefined : AbortSignal.timeout(28000) }), s = new Headers({ 'Cache-Control': 'no-store', 'Content-Type': r.headers.get('Content-Type') || 'application/json', 'X-Content-Type-Options': 'nosniff' }); for (const k of ['Accept-Ranges', 'Content-Range', 'Content-Security-Policy', 'Cache-Control']) if (r.headers.has(k)) s.set(k, r.headers.get(k)); for (const c of r.headers.getSetCookie()) s.append('Set-Cookie', c); return new Response(r.body, { status: r.status, headers: s }); }
   catch { return new Response('{"error":"No hay respuesta. Mira tu cuenta antes de volver a intentarlo."}', { status: 504, headers: { 'Content-Type': 'application/json' } }); }
 }
 // en mantenimiento, la principal dice si quien pregunta es el dueño; la beta no puede comprobar el pase
-async function cerradaEnBeta(pide, u) { if (u.pathname !== '/' && u.pathname !== '/index.html' && !u.pathname.startsWith('/r/')) return false; try { const r = await fetch(PRINCIPAL + '/b/estado', { headers: { Accept: 'application/json', Cookie: pide.headers.get('Cookie') || '' }, signal: AbortSignal.timeout(8000) }); return (await r.json()).mantenimiento !== false; } catch { return true; } }
+async function cerradaEnBeta(pide, u) { if (u.pathname !== '/' && u.pathname !== '/index.html' && !/^\/anunciate\b/.test(u.pathname) && !u.pathname.startsWith('/r/')) return false; try { const r = await fetch(PRINCIPAL + '/b/estado', { headers: { Accept: 'application/json', Cookie: pide.headers.get('Cookie') || '' }, signal: AbortSignal.timeout(8000) }); return (await r.json()).mantenimiento !== false; } catch { return true; } }
 export { Control };
 export default {
   async fetch(pide, env, ctx) {
     const u = new URL(pide.url);
-    const beta = u.hostname === BETA; if (beta && u.pathname.startsWith('/b/')) return porLaPrincipal(pide, u);
+    const beta = u.hostname === BETA; if (beta && /^\/[ab]\//.test(u.pathname)) return porLaPrincipal(pide, u);
+    if (u.pathname.startsWith('/a/')) return anuncios(pide, env, ctx, u);
     if (u.pathname.startsWith('/b/')) return bicis(pide, env, u.pathname.slice(3)); if (u.pathname === '/activar') return paginaActiva(); const e = await estado(env), cerrada = beta ? e.m && await cerradaEnBeta(pide, u) : e.m && !await vale(env, 'dueno', galletaDe(pide, '__Host-bbo'), e);
-    if (cerrada && (u.pathname === '/' || u.pathname === '/index.html')) return pagina(e); if (cerrada && u.pathname.startsWith('/r/')) return new Response('En mantenimiento', { status: 503 });
+    if (cerrada && (/^\/anunciate\b/.test(u.pathname) || u.pathname === '/' || u.pathname === '/index.html')) return pagina(e); if (cerrada && u.pathname.startsWith('/r/')) return new Response('En mantenimiento', { status: 503 });
     if (!u.pathname.startsWith('/r/')) return env.ASSETS ? env.ASSETS.fetch(pide) : estaticos(pide, env);
     const destino = u.pathname.slice(3), regla = REGLAS.find(r => r[0].test(destino));
     if (pide.method !== 'GET') return new Response('Solo GET', { status: 405 }); if (!regla) return new Response('No permitido', { status: 403 });

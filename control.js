@@ -3,10 +3,12 @@
 //  - ADMIN_ACTIVA: «caducidad.huella» del enlace de un solo uso con el que el dueño fija su correo y su contraseña (se guardan solo sus huellas).
 // La cuenta del dueño es solo de BideBat: nunca se envía al servicio de bicis.
 import { DurableObject } from 'cloudflare:workers';
-const BASE = { m: false, mensaje: '', pausa: false, desde: 0, registro: [] }, cod = new TextEncoder(), hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+import { OPS, limpia } from './anuncios-guarda.js';
+const BASE = { m: false, mensaje: '', pausa: false, desde: 0, registro: [], anuncios: [], pendientes: 0 }, cod = new TextEncoder(), hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+const ANULA = Date.UTC(2027, 0, 3);
 export class Control extends DurableObject {
   async lee() { return { ...BASE, ...(await this.ctx.storage.get('e')) }; }
-  async cambia(c, que) { const e = { ...await this.lee(), ...c }; e.registro = [{ t: Date.now(), que }, ...e.registro].slice(0, 40); await this.ctx.storage.put('e', e); return e; }
+  async cambia(c, que) { const e = { ...await this.lee(), ...c }; if (que) e.registro = [{ t: Date.now(), que }, ...e.registro].slice(0, 40); await this.ctx.storage.put('e', e); return e; }
   // contraseña del dueño: solo su huella. Tras 15 fallos seguidos se bloquea 15 minutos
   async prueba(h) {
     const g = this.ctx.storage, f = (await g.get('f')) || { n: 0, hasta: 0 }; if (f.hasta > Date.now()) return 'bloqueo'; const c = await g.get('c'); if (c && c === h) { if (f.n) await g.delete('f'); return 'bien'; }
@@ -16,14 +18,20 @@ export class Control extends DurableObject {
     const t = Date.now(); this.l ??= new Map(); if (this.l.size > 5000) this.l.clear();
     const a = (this.l.get(ip) || []).filter(x => t - x < 60000); a.push(t); this.l.set(ip, a); return a.length <= 5;
   }
+  // solicitudes de anuncios (anuncios.js); viven en un objeto aparte
+  anuncio(op, ...a) { return Object.hasOwn(OPS, op) ? OPS[op](this.ctx.storage, ...a, ...(op === 'parte' ? [this.v ??= new Map()] : [])) : null; }
+  async alarm() { if (await limpia(this.ctx.storage)) await this.ctx.storage.setAlarm(Date.now() + 864e5); }
   async correo() { return (await this.ctx.storage.get('o')) || ''; }
-  async activa(codigo, h, o) { const g = this.ctx.storage; if (await g.get('u') === codigo) return false; await g.put({ u: codigo, c: h, o }); await g.delete('f'); await this.cambia({}, 'Cuenta del dueño activada'); return true; }
+  // hasta: cuándo caduca el enlace. Los repartidos antes de ANULA no valen, ni siquiera desde una versión antigua de la web (que no manda «hasta»)
+  async activa(codigo, h, o, hasta) { const g = this.ctx.storage; if (!(hasta > ANULA) || await g.get('u') === codigo) return false; await g.put({ u: codigo, c: h, o }); await g.delete('f'); await this.cambia({}, 'Cuenta del dueño activada'); return true; }
 }
 const objeto = env => env.CONTROL.get(env.CONTROL.idFromName('bidebat'));
+export const objetoAnuncios = env => env.CONTROL.get(env.CONTROL.idFromName('anuncios'));
 let memo = null, memoEn = 0; // cada servidor recuerda el estado diez segundos
 export async function estado(env) { if (!env.CONTROL) return BASE; if (memo && Date.now() - memoEn < 1e4) return memo; try { memo = await objeto(env).lee(); memoEn = Date.now(); } catch (e) { console.error('control', e.message); } return memo || BASE; }
 export async function cambia(env, c, que) { memo = await objeto(env).cambia(c, que); memoEn = Date.now(); return memo; }
 async function firma(env, t) { const k = await crypto.subtle.importKey('raw', cod.encode(env.ADMIN_SECRETO), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']); return hex(await crypto.subtle.sign('HMAC', k, cod.encode(t))); }
+export const firmaDe = firma;
 const igual = (a, b) => { if (a.length !== b.length) return false; let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i); return d === 0; };
 export const intento = (env, ip) => env.CONTROL ? objeto(env).intento(ip) : true;
 export const hayDueno = env => !!env.CONTROL && (env.ADMIN_SECRETO || '').length >= 32;
@@ -32,7 +40,7 @@ export const pruebaClave = async (env, clave) => objeto(env).prueba(await huella
 export async function activa(env, codigo, correo, clave) { // devuelve el motivo del fallo, o nada si ha ido bien
   const [hasta, h] = String(env.ADMIN_ACTIVA || '').split('.'), mia = await firma(env, 'activa:' + codigo); if (!hayDueno(env) || !h || !igual(mia, h) || +hasta < Date.now()) return 'El enlace no vale o ha caducado.';
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)) return 'Escribe un correo válido.';
-  if (clave.length < 12) return 'Usa 12 caracteres o más.'; memo = null; return await objeto(env).activa(h, await huellaClave(env, clave), await huellaCorreo(env, correo)) ? '' : 'Este enlace ya se ha usado.';
+  if (clave.length < 12) return 'Usa 12 caracteres o más.'; memo = null; return await objeto(env).activa(h, await huellaClave(env, clave), await huellaCorreo(env, correo), +hasta) ? '' : 'Este enlace ya no vale.';
 }
 const huellaCorreo = (env, c) => firma(env, 'correo:' + c.toLowerCase());
 export const esCorreoDueno = async (env, correo) => hayDueno(env) && igual(await huellaCorreo(env, correo), await objeto(env).correo());
