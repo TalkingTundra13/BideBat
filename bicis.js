@@ -18,7 +18,7 @@ export const activo = env => !!env.BICIS_KEY;
 // Panel: hace falta el pase de dueño y haber escrito la contraseña en la última media hora
 async function panel(pide, env, e, dueno, d, s) {
   if (!dueno) return mal('Solo para el dueño.', 403); if (!await vale(env, 'llave', lee(pide, LLAVE), e)) return di({ error: 'Vuelve a escribir tu contraseña.', llave: true }, 403);
-  const ver = x => ({ mantenimiento: x.m, mensaje: x.mensaje, pausa: x.pausa, anuncio: x.anuncio !== false, anuncios: vivos(x.anuncios), pendientes: x.pendientes, registro: x.registro }), cookies = []; let n = e;
+  const ver = x => ({ mantenimiento: x.m, mensaje: x.mensaje, pausa: x.pausa, anuncio: x.anuncio !== false, anuncios: vivos(x.anuncios), banners: vivos(x.anuncios, 'banner'), pendientes: x.pendientes, registro: x.registro }), cookies = []; let n = e;
   if (d.ads && typeof d.ads === 'object') { const r = await revisa(env, d.ads); return di(r, r.error ? 409 : 200); }
   if (typeof d.mantenimiento === 'boolean') { const t = s('mensaje', 300); n = await cambia(env, { m: d.mantenimiento, mensaje: t }, d.mantenimiento ? 'Mantenimiento activado' : 'Mantenimiento desactivado'); }
   if (typeof d.pausa === 'boolean') n = await cambia(env, { pausa: d.pausa }, d.pausa ? 'Desbloqueo en pausa' : 'Desbloqueo reanudado');
@@ -31,7 +31,7 @@ export async function bicis(pide, env, ruta) {
   const e = await estado(env), dueno = await vale(env, 'dueno', lee(pide, DUENO), e), [dada, pasada] = sesion(lee(pide, SES)), abierta = dada >= e.desde ? pasada : '';
   if (ruta === 'estado' && pide.method === 'GET') { // la app lo pide al abrirse: cada visita vuelve a contar los 30 días desde cero
     const t = activo(env) && abierta, q = lee(pide, DISP), c = t ? [galleta(SES, `1~${dada}~${t}`, MES), ...(q ? [galleta(DISP, q, 31536000)] : [])] : []; if (dueno) c.push(galleta(DUENO, await pase(env, 'dueno', MES, dueno), MES));
-    return di({ activo: activo(env), dentro: !!t, dueno: !!dueno, mantenimiento: e.m && !dueno, cerrada: e.m, anuncio: e.anuncio !== false, anuncios: vivos(e.anuncios), ...(dueno ? { pendientes: e.pendientes } : {}) }, 200, c);
+    return di({ activo: activo(env), dentro: !!t, dueno: !!dueno, mantenimiento: e.m && !dueno, cerrada: e.m, anuncio: e.anuncio !== false, anuncios: vivos(e.anuncios), banners: vivos(e.anuncios, 'banner'), ...(dueno ? { pendientes: e.pendientes } : {}) }, 200, c);
   }
   if (!activo(env)) return mal('El desbloqueo no está activado en este servidor.', 404);
   if (pide.method !== 'POST' || pide.headers.get('Origin') !== new URL(pide.url).origin || !(pide.headers.get('Content-Type') || '').startsWith('application/json')) return mal('No permitido', 403);

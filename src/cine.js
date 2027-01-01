@@ -1,5 +1,6 @@
 // Vídeo en las pantallas del Kursaal, de momento solo en la beta. El archivo lo elige cada uno y se queda en su dispositivo: no se sube a ningún sitio.
 import { t as tr } from './idioma.js';
+import { banners } from './banner.js';
 import { alKursaal } from './nochevieja.js';
 export const hayCine = () => location.hostname.startsWith('beta.');
 const base = () => new Promise((si, no) => { const p = indexedDB.open('cine', 1); p.onupgradeneeded = () => p.result.createObjectStore('v'); p.onsuccess = () => si(p.result); p.onerror = () => no(p.error); });
@@ -31,7 +32,7 @@ function boton(si) {
 }
 // Los anuncios los ve todo el mundo mientras estén encendidos en el panel: el de BideBat y, por turnos, los de las empresas que haya aceptado el dueño.
 // Cada uno se descarga cuando le toca, y solo si el Kursaal está cerca. Ninguno pasa de un minuto.
-let lista = ['/anuncio.mp4'], turno = 0, fallos = 0, baja = null; export function anuncio(si, otros) { para = !!si; if (Array.isArray(otros)) { lista = [...otros.filter(x => /^[0-9a-f]{16}$/.test(x)).map(x => '/a/video/' + x), '/anuncio.mp4']; if (video && !propio) { if (!lista.includes(video.__de)) apaga(); else video.loop = lista.length < 2; } } if (!para) { if (!propio && video) apaga(); return; } if (baja) return; baja = setInterval(async () => {
+let lista = ['/anuncio.mp4'], turno = 0, fallos = 0, baja = null; export function anuncio(si, otros, ban) { para = !!si; banners(para, ban); if (Array.isArray(otros)) { lista = [...otros.filter(x => /^[0-9a-f]{16}$/.test(x)).map(x => '/a/video/' + x), '/anuncio.mp4']; if (video && !propio) { if (!lista.includes(video.__de)) apaga(); else video.loop = lista.length < 2; } } if (!para) { if (!propio && video) apaga(); return; } if (baja) return; baja = setInterval(async () => {
   if (!para || video || document.hidden || !window.BideBatCine || document.documentElement.classList.contains('low')) return; const c = window.oficial?.mapa?.cam?.position; if (!c || Math.hypot(c.x + 414, c.z + 1382) > 1500) return;
   const de = lista[turno++ % lista.length], v = pantalla(), mio = () => video === v && v.__de === de && !propio; v.__de = de; v.loop = lista.length < 2; v.muted = true; v.src = de; video = v;
   const sigue = () => { if (!mio()) return; if (lista.length < 2) { v.currentTime = 0; v.play().catch(() => { }); } else video = null; }; v.onended = sigue; v.ontimeupdate = () => { if (v.currentTime > 61) { v.ontimeupdate = null; v.pause(); sigue(); } };
