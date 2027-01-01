@@ -2,7 +2,7 @@
 // La sesión viaja en una cookie HttpOnly: ni la página ni el repositorio ven la clave del servicio o el token.
 const AGENTE = 'bikes/5.50.0.2984 Mozilla/5.0 (Linux; Android 17; SM-S928B Build/CP2A.260605.016; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/159.0.8154.107 Mobile Safari/537.36';
 import { revisa } from './anuncios.js';
-import { vivos } from './anuncios-guarda.js';
+import { mueven, vivos } from './anuncios-guarda.js';
 import { activa, cambia, esCorreoDueno, intento, pruebaClave, estado, pase, vale } from './control.js';
 const LIBERA = '/ube/mobile/v2/member/unlock-bike';
 const MES = 2592000, SES = '__Host-bb', DISP = '__Host-bbd', DUENO = '__Host-bbo', LLAVE = '__Host-bbl', CERRADA = 'BideBat está en mantenimiento. Vuelve en un rato.', cab = { 'Cache-Control': 'no-store', 'Content-Type': 'application/json; charset=utf-8', 'X-Content-Type-Options': 'nosniff' };
@@ -18,7 +18,7 @@ export const activo = env => !!env.BICIS_KEY;
 // Panel: hace falta el pase de dueño y haber escrito la contraseña en la última media hora
 async function panel(pide, env, e, dueno, d, s) {
   if (!dueno) return mal('Solo para el dueño.', 403); if (!await vale(env, 'llave', lee(pide, LLAVE), e)) return di({ error: 'Vuelve a escribir tu contraseña.', llave: true }, 403);
-  const ver = x => ({ mantenimiento: x.m, mensaje: x.mensaje, pausa: x.pausa, anuncio: x.anuncio !== false, anuncios: vivos(x.anuncios), banners: vivos(x.anuncios, 'banner'), pendientes: x.pendientes, registro: x.registro }), cookies = []; let n = e;
+  const ver = x => ({ mantenimiento: x.m, mensaje: x.mensaje, pausa: x.pausa, anuncio: x.anuncio !== false, anuncios: vivos(x.anuncios), banners: vivos(x.anuncios, 'banner'), mueven: mueven(x.anuncios), casamueve: !x.casaquieta, pendientes: x.pendientes, registro: x.registro }), cookies = []; let n = e;
   if (d.ads && typeof d.ads === 'object') { const r = await revisa(env, d.ads); return di(r, r.error ? 409 : 200); }
   if (typeof d.mantenimiento === 'boolean') { const t = s('mensaje', 300); n = await cambia(env, { m: d.mantenimiento, mensaje: t }, d.mantenimiento ? 'Mantenimiento activado' : 'Mantenimiento desactivado'); }
   if (typeof d.pausa === 'boolean') n = await cambia(env, { pausa: d.pausa }, d.pausa ? 'Desbloqueo en pausa' : 'Desbloqueo reanudado');
@@ -31,7 +31,7 @@ export async function bicis(pide, env, ruta) {
   const e = await estado(env), dueno = await vale(env, 'dueno', lee(pide, DUENO), e), [dada, pasada] = sesion(lee(pide, SES)), abierta = dada >= e.desde ? pasada : '';
   if (ruta === 'estado' && pide.method === 'GET') { // la app lo pide al abrirse: cada visita vuelve a contar los 30 días desde cero
     const t = activo(env) && abierta, q = lee(pide, DISP), c = t ? [galleta(SES, `1~${dada}~${t}`, MES), ...(q ? [galleta(DISP, q, 31536000)] : [])] : []; if (dueno) c.push(galleta(DUENO, await pase(env, 'dueno', MES, dueno), MES));
-    return di({ activo: activo(env), dentro: !!t, dueno: !!dueno, mantenimiento: e.m && !dueno, cerrada: e.m, anuncio: e.anuncio !== false, anuncios: vivos(e.anuncios), banners: vivos(e.anuncios, 'banner'), ...(dueno ? { pendientes: e.pendientes } : {}) }, 200, c);
+    return di({ activo: activo(env), dentro: !!t, dueno: !!dueno, mantenimiento: e.m && !dueno, cerrada: e.m, anuncio: e.anuncio !== false, anuncios: vivos(e.anuncios), banners: vivos(e.anuncios, 'banner'), mueven: mueven(e.anuncios), casamueve: !e.casaquieta, ...(dueno ? { pendientes: e.pendientes } : {}) }, 200, c);
   }
   if (!activo(env)) return mal('El desbloqueo no está activado en este servidor.', 404);
   if (pide.method !== 'POST' || pide.headers.get('Origin') !== new URL(pide.url).origin || !(pide.headers.get('Content-Type') || '').startsWith('application/json')) return mal('No permitido', 403);

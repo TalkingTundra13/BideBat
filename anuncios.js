@@ -1,7 +1,7 @@
 // Anúnciate: las empresas envían un vídeo, el dueño lo revisa en su panel y, si lo acepta, sale en las pantallas del Kursaal.
 import { cambia, estado, firmaDe, hayDueno, intento, objetoAnuncios, vale } from './control.js';
 import { lee } from './bicis.js';
-import { MAXBANNER, MAXIMO, TROZO, fechaDe, vivos } from './anuncios-guarda.js';
+import { MAXBANNER, MAXIMO, TROZO, fechaDe, mueven, vivos } from './anuncios-guarda.js';
 const di = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'Cache-Control': 'no-store', 'Content-Type': 'application/json; charset=utf-8', 'X-Content-Type-Options': 'nosniff' } }), mal = (t, s = 400) => di({ error: t }, s);
 const azar = n => [...crypto.getRandomValues(new Uint8Array(n))].map(x => x.toString(16).padStart(2, '0')).join(''), ID = /^[0-9a-f]{16}$/;
 // avisa por correo de que hay una solicitud nueva, sin datos de contacto: esos solo se ven en el panel. Necesita el secreto RESEND_KEY en Cloudflare
@@ -26,7 +26,7 @@ export async function anuncios(pide, env, ctx, u) {
   const s = (k, n) => typeof d[k] === 'string' ? d[k].replace(/[\u0000-\u0009\u000b-\u001f\u202a-\u202e\u2066-\u2069]/g, ' ').trim().slice(0, n) : '', ip = pide.headers.get('CF-Connecting-IP') || '';
   if (ruta === 'nuevo') {
     if (d.apellido) return mal('No permitido', 403); // casilla trampa: las personas no la ven
-    const a = { empresa: s('empresa', 80), nombre: s('nombre', 80), correo: s('correo', 120), web: s('web', 200), texto: s('texto', 600), formato: d.formato === 'banner' ? 'banner' : 'video' }; if (!a.empresa || !a.nombre) return mal('Escribe el nombre de la empresa y el tuyo.'); if (!/^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(a.correo)) return mal('Escribe un correo válido.');
+    const a = { empresa: s('empresa', 80), nombre: s('nombre', 80), correo: s('correo', 120), web: s('web', 200), texto: s('texto', 600), formato: d.formato === 'banner' ? 'banner' : 'video', mueve: d.formato === 'banner' && d.mueve === true }; if (!a.empresa || !a.nombre) return mal('Escribe el nombre de la empresa y el tuyo.'); if (!/^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(a.correo)) return mal('Escribe un correo válido.');
     if (a.web && !/^https?:\/\//i.test(a.web)) a.web = 'https://' + a.web; if (a.web) try { a.web = new URL(a.web).href; } catch { return mal('La web no es válida.'); }
     a.desde = s('desde', 10); a.hasta = s('hasta', 10); const bien = x => /^20\d\d-\d\d-\d\d$/.test(x) && !isNaN(Date.parse(x)) && new Date(x).toISOString().startsWith(x), hoy = fechaDe(); if (!bien(a.desde) || !bien(a.hasta)) return mal('Elige desde qué día y hasta qué día.'); if (a.hasta < a.desde) return mal('El último día no puede ser anterior al primero.'); if (a.desde < hoy) return mal('El primer día ya ha pasado.'); if (a.hasta > fechaDe(Date.now() + 366 * 864e5)) return mal('Elige fechas dentro del próximo año.');
     if (d.derechos !== true) return mal('Tienes que aceptar las condiciones.'); if (a.formato === 'banner' && d.tam > MAXBANNER) return mal('La imagen pesa demasiado.', 413); if (!Number.isInteger(d.tam) || d.tam < 1000 || d.tam > MAXIMO) return mal('El vídeo pesa demasiado. El máximo son 30 MB.', 413);
@@ -54,5 +54,7 @@ async function video(pide, env, ctx, id, e, op) {
 // desde el panel del dueño, con su contraseña ya comprobada
 export async function revisa(env, d) {
   const o = objetoAnuncios(env), QUE = { si: 'aceptado', no: 'rechazado', fin: 'retirado' }; if (QUE[d.que]) { if (!ID.test(d.id)) return { error: 'No existe.' }; const r = await o.anuncio('decide', d.id, d.que, typeof d.motivo === 'string' ? d.motivo.trim().slice(0, 300) : ''); if (r.error) return r; await apunta(env, r, `Anuncio de ${r.empresa} ${QUE[d.que]}`); }
-  return { lista: await o.anuncio('lista'), ...(e => ({ anuncios: vivos(e.anuncios), banners: vivos(e.anuncios, 'banner'), hoy: fechaDe(), encendido: e.anuncio !== false }))(await estado(env)) };
+  if (d.que === 'mueve') { if (!ID.test(d.id)) return { error: 'No existe.' }; const r = await o.anuncio('mueve', d.id); if (r.error) return r; await apunta(env, r); }
+  if (d.que === 'casa') await cambia(env, { casaquieta: !(await estado(env)).casaquieta });
+  return { lista: await o.anuncio('lista'), ...(e => ({ anuncios: vivos(e.anuncios), banners: vivos(e.anuncios, 'banner'), mueven: mueven(e.anuncios), casamueve: !e.casaquieta, hoy: fechaDe(), encendido: e.anuncio !== false }))(await estado(env)) };
 }

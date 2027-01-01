@@ -5,9 +5,10 @@
 const MADRID = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' });
 export const fechaDe = (t = Date.now()) => MADRID.format(t);
 export const vivos = (l, formato = 'video') => { const h = fechaDe(); return (l || []).map(x => typeof x === 'string' ? [x] : x).filter(([, a, b]) => (!a || a <= h) && (!b || b >= h)).filter(x => (x[3] || 'video') === formato).map(x => x[0]); };
+export const mueven = l => (l || []).filter(x => x[4]).map(x => x[0]); // banners que se deslizan
 export const TROZO = 1572864, MAXIMO = 30e6, MAXBANNER = 2e6, EMITIDOS = 10; const DIA = 864e5, k = n => String(n).padStart(3, '0');
 const todas = async g => [...(await g.list({ prefix: 'a:' })).values()], sinVideo = async (g, a) => { const l = Array.from({ length: a.partes }, (_, n) => `v:${a.id}:${k(n)}`); if (l.length) await g.delete(l); };
-const resumen = async g => { const l = await todas(g); return { emite: l.filter(a => a.estado === 'si').sort((a, b) => a.tr - b.tr).map(a => [a.id, a.desde, a.hasta, a.formato]), pendientes: l.filter(a => a.estado === 'espera').length }; };
+const resumen = async g => { const l = await todas(g); return { emite: l.filter(a => a.estado === 'si').sort((a, b) => a.tr - b.tr).map(a => [a.id, a.desde, a.hasta, a.formato, a.mueve ? 1 : 0]), pendientes: l.filter(a => a.estado === 'espera').length }; };
 const mia = async (g, id, clave) => { const a = await g.get('a:' + id); return a && a.clave === clave ? a : null; };
 export async function limpia(g) { let q = 0; for (const a of await todas(g)) { const t = Date.now(); if (a.estado === 'si' && a.hasta && a.hasta < fechaDe()) { await sinVideo(g, a); await g.put('a:' + a.id, { ...a, estado: 'fin', partes: 0, tr: t }); q++; } else if (a.estado === 'sube' && t - a.t > 36e5 || (a.estado === 'no' || a.estado === 'fin') && t - a.tr > 30 * DIA) { await sinVideo(g, a); await g.delete('a:' + a.id); } else if (a.estado !== 'si' || a.hasta) q++; } return q; }
 export const OPS = {
@@ -36,6 +37,7 @@ export const OPS = {
     if (que === 'si' && (await resumen(g)).emite.filter(x => (x[3] || 'video') === (a.formato || 'video')).length >= EMITIDOS) return { error: 'Ya hay 10 anuncios aceptados de este tipo. Quita uno antes.' };
     if (que !== 'si') await sinVideo(g, a); await g.put('a:' + id, { ...a, estado: que, motivo, tr: Date.now(), ...(que === 'si' ? {} : { partes: 0 }) }); return { ...await resumen(g), empresa: a.empresa };
   },
+  async mueve(g, id) { const a = await g.get('a:' + id); if (a?.formato !== 'banner') return { error: 'Esa solicitud ya no está.' }; await g.put('a:' + id, { ...a, mueve: !a.mueve }); return resumen(g); },
   async ficha(g, id) { const a = await g.get('a:' + id); return a && a.partes && a.estado !== 'sube' ? { tam: a.tam, tipo: a.tipo } : null; },
   async trozo(g, id, n) { return g.get(`v:${id}:${k(n)}`); },
 };
