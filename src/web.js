@@ -11,6 +11,7 @@ import './movimiento.js';
 import './cine.js';
 import './trackpad.js';
 import './flota.js';
+import './buscabus.js';
 
 const ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), movil = ios || /Android/i.test(ua);
 
