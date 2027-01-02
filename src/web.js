@@ -1,6 +1,7 @@
 // Lo que hace que la web sea una app: intermediario para los datos, instalación, y seguimiento con notificación.
 import { t as tr, eu, region, cambia } from './idioma.js';
 import { Viaje } from './viaje.js';
+import './guardia.js';
 import './ubicacion.js';
 import './bicis.js';
 import './edificios.js';
