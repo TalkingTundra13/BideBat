@@ -10,6 +10,7 @@ import './ajustes.js';
 import './diseno.js';
 import './movimiento.js';
 import './cine.js';
+import './vivo.js';
 import './trackpad.js';
 import './flota.js';
 import './buscabus.js';
