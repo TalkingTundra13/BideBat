@@ -85,10 +85,8 @@ cambia1('paradas que faltan', 'this.ahead(e,i,t)&&n.push({stop:this.stops[r],t:t
 cambia1('llegadas a una parada', 'let c=this.eta(s,a);c<n+r&&i.push({t:c,live:s.live&&!s.off&&!s.guess', 'let c=this.eta(s,a)+this.tarde(s,n);c<n+r&&i.push({t:c,live:s.live&&!s.off&&!s.guess');
 const ANTIGUA = false, CARGA_NUEVA = "document.documentElement.classList.add('r2');if(/^(beta|dev)\\./.test(location.hostname))document.documentElement.classList.add('real')", CARGA_ELIGE = "try{if(localStorage.beta!=='0')document.documentElement.classList.add('r2');if(location.hostname.startsWith('beta.')&&localStorage.real!=='0'&&localStorage.ligero!=='1')document.documentElement.classList.add('real')}catch(e){document.documentElement.classList.add('r2')}";
 // aspecto realista (src/real.js): sin la clase «real» todo queda como estaba. Lo antiguo (interfaz de siempre y mapa dibujado) sigue en el código: con ANTIGUA = true aquí y en ajustes.js vuelve a poder elegirse
-cambia1('segunda pasada', 'n.updateMatrixWorld(),e.render(t,n);for(let e of P)', 'n.updateMatrixWorld(),window.BideBatPausa?.()||window.BideBatReal?.render(e,t,n)||e.render(t,n);for(let e of P)');
+cambia1('segunda pasada', 'n.updateMatrixWorld(),e.render(t,n);for(let e of P)', 'n.updateMatrixWorld(),window.BideBatReal?.render(e,t,n)||e.render(t,n);for(let e of P)');
 cambia1('clases para la segunda pasada', 'e.setPixelRatio(w2?Math.min(devicePixelRatio,1)', 'window.BideBatReal&&(window.BideBatReal.T={RT:or,DT:sl,OC:om}),e.setPixelRatio(w2?Math.min(devicePixelRatio,1)');
-cambia1('densidad', ':Math.min(devicePixelRatio,r7?1.75:2)),', ':(window.BideBatDensidad?.(Math.min(devicePixelRatio,r7?1.75:2),!!window.BideBatReal)??Math.min(devicePixelRatio,r7?1.75:2))),'); // carga.js
-cambia1('bosques de lejos', 'a.computeBoundingSphere(),e.add(a)', 'a.computeBoundingSphere(),e.add(a),window.BideBatReal?.bosque(a)');
 cambia1('lienzo del suelo', 'function S4(e,t,n,r,i,a){let', 'function S4(e,t,n,r,i,a){window.BideBatReal&&window.BideBatReal.lienzo(e);let');
 cambia1('orilla', 'd(u,`#8ff0ee`,62),d(u,`#ffffff`,24)', 'window.BideBatReal?(d(u,`#6fc3c0`,44),d(u,`#e8f6f0`,12)):(d(u,`#8ff0ee`,62),d(u,`#ffffff`,24))');
 cambia1('grano del suelo', 'fragmentShader:w4', 'fragmentShader:window.BideBatReal?window.BideBatReal.suelo(w4):w4');
