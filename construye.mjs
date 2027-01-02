@@ -111,6 +111,7 @@ h = h.replace('</head>', `<meta name="description" content="Bicis, buses y topos
 const vi = createHash('sha256').update(fs.readFileSync('public/icono-512.png')).digest('hex').slice(0, 8), conV = t => t.replace(/(\/icono-[\w]+\.png)(\?v=\w+)?(?=")/g, `$1?v=${vi}`);
 h = conV(h); fs.writeFileSync('public/manifest.webmanifest', conV(lee('public/manifest.webmanifest')));
 fs.writeFileSync('public/index.html', h);
+fs.copyFileSync('datos/flota.json', 'public/flota.json'); // copia de la flota, por si falla /r/flota
 // página para empresas: suelta, con la misma letra que la app
 fs.writeFileSync('public/anunciate.html', conV(lee('src/anunciate.html'))); { const l = [...lee('src/mapa/app.js').matchAll(/@font-face\{font-family:Grandstander Variable;[^}]*\}/g)].map(m => m[0]).filter(x => x.includes('U+20-7E')); if (l.length !== 1) throw new Error('Letra de /anunciate: ' + l.length); fs.writeFileSync('public/fuente.css', l[0].replace('font-family:Grandstander Variable', "font-family:'Grandstander Variable'")); }
 const fijos = ['/', '/web.css', '/web.js', '/plan.js', '/tiempo.js', '/ciudad.js', '/tiendas.json', '/app.js', '/extras.js', '/lector.js', '/trenes.js', '/manifest.webmanifest', '/icono-180.png', '/icono-192.png', '/icono-512.png'], v = createHash('sha256'); for (const f of fijos) v.update(fs.readFileSync('public' + (f === '/' ? '/index.html' : f))); v.update(lee('src/sw.js'));

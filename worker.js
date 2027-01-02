@@ -5,6 +5,7 @@ import { anuncios } from './anuncios.js';
 import { estaticos } from './estaticos.js';
 import { futbol } from './futbol.js';
 import { partido } from './partido.js';
+import { flota } from './flota.js';
 
 // Sirve la web y hace de intermediario con las fuentes que no aceptan llamadas de un navegador.
 // Solo deja pasar GET a las direcciones de esta lista, y guarda cada respuesta unos segundos para no cargarlas.
@@ -36,6 +37,7 @@ export default {
     if (u.pathname === '/f/real') { const s = pide.headers.get('Sec-Fetch-Site'); return pide.method !== 'GET' || (s && s !== 'same-origin') ? new Response('No permitido', { status: 403 }) : futbol(u, ctx); }
     if (!u.pathname.startsWith('/r/')) return env.ASSETS ? env.ASSETS.fetch(pide) : estaticos(pide, env);
     if (u.pathname === '/r/real') { const s = pide.headers.get('Sec-Fetch-Site'); if (pide.method !== 'GET' || (s && s !== 'same-origin' && s !== 'none')) return new Response('No permitido', { status: 403 }); try { return new Response(JSON.stringify(await partido(ctx)), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' } }); } catch { return new Response('{"error":"Sin marcador"}', { status: 502, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } }); } }
+    if (u.pathname === '/r/flota') { const s = pide.headers.get('Sec-Fetch-Site'); return pide.method !== 'GET' || (s && s !== 'same-origin' && s !== 'none') ? new Response('No permitido', { status: 403 }) : flota(ctx); }
     const destino = u.pathname.slice(3), regla = REGLAS.find(r => r[0].test(destino));
     if (pide.method !== 'GET') return new Response('Solo GET', { status: 405 }); if (!regla) return new Response('No permitido', { status: 403 });
     if (pide.headers.get('Sec-Fetch-Site') && pide.headers.get('Sec-Fetch-Site') !== 'same-origin') return new Response('No permitido', { status: 403 });
