@@ -44,6 +44,7 @@ function encoge(q, d, sg) {
   for (let i = 0; i < n; i++) { const s = o[(i + 1) % n], v = (s[0] - o[i][0]) * L[i].dx + (s[1] - o[i][1]) * L[i].dz; if (v < Math.min(.6, L[i].l * .3)) return null; } return o;
 }
 
+import { esHito } from './hitos.js';
 import { real, mate, colores } from './real.js';
 import { interiores } from './interior.js';
 import { vida } from './vida.js';
@@ -60,7 +61,9 @@ const pinta = h => { const c = rgb(h); return real && !PROPIAS.has(h) ? colores(
 const piedra = s => s.replace('vec3 cielo=mix(vec3(.16,.36,.56),vec3(.55,.84,.98)', 'vec3 cielo=mix(vec3(.12,.24,.38),vec3(.50,.74,.90)').replace('float imp=smoothstep(', 'float gri=ns(vec2(vU.x*1.1,y*.16)+r*31.), fwy=fwidth(y); c*=.92+.12*gri; c*=1.-.07*smoothstep(.55,.85,ns(vec2(vU.x*5.,y*.22)))*smoothstep(vI.x-9.,vI.x,y); { vec2 sj=vec2(vU.x*2.6+.5*mod(floor(y*1.9),2.),y*1.9); vec2 sf=abs(fract(sj)-.5); float cc=clamp(1.-fwy*9.,0.,1.); c*=1.-.10*cc*smoothstep(.455,.49,max(sf.x,sf.y)); c*=1.+(h(floor(sj))-.5)*.10*cc; } float imp=smoothstep(').replace('vec3(1.,.97,.90),clamp(imp,0.,1.)*.8', 'c*1.18,clamp(imp,0.,1.)*.8').replace('vec3(1.,.97,.91),jam*cerca*.85', 'mix(c*1.16,vec3(.82,.80,.75),.45),jam*cerca*.85');
 window.BideBatCiudad = function (q) { window.BideBatLuz = q.env; return ciudad(q); }; const ciudad = function ({ escena, edificios, alto, oscuro, foco, env, bajo, T, triangula, x0, z0, ancho, largo, calles, playas, aMundo, detalle, cota, pueblos }) {
   const datos = window.BideBatDatos || { e: {} }, trozos = Array.from({ length: 36 }, () => ({ P: [], N: [], K: [], U: [], M: [], I: [] })), centro = [-900, -650];
+  const mbx = document.documentElement.classList.contains('g3d');
   edificios.forEach((b, n) => {
+    if (mbx && esHito((b.a + b.c) / 2, (b.b + b.d) / 2)) { b.k = 1; return; } // los monumentos los pone Mapbox
     if (nueva && esBretxa((b.a + b.c) / 2, (b.b + b.d) / 2)) { b.k = 1; return; } // La Bretxa, también aparte
     if (liso && (esKursaal((b.a + b.c) / 2, (b.b + b.d) / 2) || esAnoeta((b.a + b.c) / 2, (b.b + b.d) / 2))) { b.k = 1; return; } // el Kursaal y Anoeta se construyen aparte
     const mx = (b.a + b.c) / 2, mz = (b.b + b.d) / 2, base = alto(mx, mz), q = b.q, rad = Math.hypot(b.c - b.a, b.d - b.b) * .38, R = azar(n), so = oscuro(mx, mz), t = trozos[Math.min(5, Math.max(0, (mz - z0) / largo * 6 | 0)) * 6 + Math.min(5, Math.max(0, (mx - x0) / ancho * 6 | 0))];

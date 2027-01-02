@@ -10,10 +10,9 @@
   },
   "devDependencies": {
     "@zxing/library": "^0.21.3",
-    "3d-tiles-renderer": "^0.5.5",
     "esbuild": "^0.28.2",
     "fflate": "^0.8.4",
-    "three": "^0.188.0",
+    "mapbox-gl": "^3.37.1",
     "wrangler": "^4.177.0"
   }
 }

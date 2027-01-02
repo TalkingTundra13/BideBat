@@ -50,7 +50,7 @@ const D = {
   // guardia
   'Copiar informe del mapa': 'Kopiatu maparen txostena', 'Copiar informe': 'Kopiatu txostena', 'Informe copiado': 'Txostena kopiatuta', 'El mapa ha tenido un fallo.': 'Mapak huts egin du.', 'El mapa se ha parado.': 'Mapa gelditu egin da.',
   // ciudad real
-  'La ciudad': 'Hiria', 'Real': 'Benetakoa', 'Dibujada': 'Marraztua', 'La real son fotos en 3D de Google: gasta más datos y batería. Al cambiar se recarga la app.': 'Benetakoa Googleren 3D argazkiak dira: datu eta bateria gehiago gastatzen du. Aldatzean aplikazioa birkargatzen da.',
+  'La ciudad': 'Hiria', 'Con Mapbox salen los nombres de las calles y los monumentos: gasta más datos. Al cambiar se recarga la app.': 'Mapboxekin kaleen izenak eta monumentuak agertzen dira: datu gehiago gastatzen du. Aldatzean aplikazioa birkargatzen da.',
   // trackpad
   'Trackpad, con dos dedos': 'Trackpada, bi hatzekin', 'Pellizca para acercar. Con la tecla Mayúsculas, mueves el mapa.': 'Egin atximur hurbiltzeko. Maiuskula teklarekin, mapa mugitzen duzu.', 'Girar': 'Biratu', 'Mover': 'Mugitu', 'Acercar': 'Hurbildu', 'Dos dedos para girar e inclinar. Pellizca para acercar.': 'Bi hatz biratzeko eta okertzeko. Egin atximur hurbiltzeko.', 'Trackpad': 'Trackpada', 'Gira e inclina el mapa con dos dedos, y pellizca para acercar donde apuntas.': 'Biratu eta okertu mapa bi hatzekin, eta egin atximur seinalatzen duzun lekura hurbiltzeko.',
   // contacto
