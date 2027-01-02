@@ -5,7 +5,6 @@ const az = Math.random, uno = l => l[az() * l.length | 0], rgb = s => { const v 
 const igual = document.documentElement.classList.contains('r2');
 import './nochevieja.js';
 import { ritmoCalle } from './noche.js';
-import { suelda } from './suelda.js';
 import { pon as alMapa, cuida } from './carga.js';
 import { muneco, montado, VSM, FSM, aspecto, gesto } from './munecos.js';
 // sitios con más gente: latitud, longitud, radio en metros y cuánta
@@ -61,9 +60,9 @@ const HOJA = ['#3fd06a', '#58dc5a', '#2fbf68', '#8fe04a', '#26b57a'].map(rgb), H
 
 export function vida({ interior, escena, edificios, calles, playas, agua, suelo, aMundo, env, bajo, T, detalle, cota, pueblos }) {
   // muñecos de la interfaz nueva: comparten los datos de cada persona, con más detalle y contorno solo de cerca
-  const muñecos = (L, forma) => { const mt = d => new T.ShaderMaterial({ side: d ? 1 : 2, defines: d ? { TINTA: 1, GORDO: '0.' } : {}, uniforms: { amb: env.amb, night: env.night, reloj }, vertexShader: VSM, fragmentShader: FSM }), M = mt(0), geo = fino => { const q = forma(pieza(), fino), f = suelda(q.P, q.N, q.K), g = new T.BufferGeometry(); g.setIndex(f.I); g.setAttribute('position', new T.BufferAttribute(new Float32Array(f.P), 3)); g.setAttribute('normal', new T.BufferAttribute(new Float32Array(f.N), 3)); g.setAttribute('parte', new T.BufferAttribute(new Float32Array(f.K), 1)); for (const n in L.I) g.setAttribute(n, L.I[n]); return g; }, pon = (g, m) => { const o = new T.InstancedMesh(g, m, L.max); o.frustumCulled = false; o.count = 0; o.visible = false; return alMapa(escena, o); };
+  const muñecos = (L, forma) => { const mt = d => new T.ShaderMaterial({ side: d ? 1 : 2, defines: d ? { TINTA: 1, GORDO: '0.' } : {}, uniforms: { amb: env.amb, night: env.night, reloj }, vertexShader: VSM, fragmentShader: FSM }), M = mt(0), geo = fino => { const f = forma(pieza(), fino), g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(f.P), 3)); g.setAttribute('normal', new T.BufferAttribute(new Float32Array(f.N), 3)); g.setAttribute('parte', new T.BufferAttribute(new Float32Array(f.K), 1)); for (const n in L.I) g.setAttribute(n, L.I[n]); return g; }, pon = (g, m) => { const o = new T.InstancedMesh(g, m, L.max); o.frustumCulled = false; o.count = 0; o.visible = false; return alMapa(escena, o); };
     L.I.look = new T.InstancedBufferAttribute(new Float32Array(L.max * 4), 4); const lejos = pon(geo(false), M), mini = L === gente ? pon(geo(null), M) : null; let cerca = null, borde = null; if (!bajo) { const g = geo(true); cerca = pon(g, M); borde = pon(g, mt(1)); }
-    L.comic = (ve, d) => { const f = ve && cerca && d < 115 && (!lento || window.BideBatFino), y = ve && mini && d > 210; L.m.visible = false; lejos.visible = ve && !f && !y; lejos.count = L.m.count; if (mini) { mini.visible = !!y; mini.count = L.m.count; } if (cerca) { cerca.visible = !!f; borde.visible = !!f && d < 80; cerca.count = borde.count = L.m.count; } }; L.vert = () => [lejos, cerca].map(o => o?.geometry.attributes.position.count); return L; };
+    L.comic = (ve, d) => { const f = ve && cerca && d < 115 && (!lento || window.BideBatFino), y = ve && mini && d > 210; L.m.visible = false; lejos.visible = ve && !f && !y; lejos.count = L.m.count; if (mini) { mini.visible = !!y; mini.count = L.m.count; } if (cerca) { cerca.visible = !!f; borde.visible = !!f && d < 90; cerca.count = borde.count = L.m.count; } }; L.vert = () => [lejos, cerca].map(o => o?.geometry.attributes.position.count); return L; };
   let lento = false, medio = 16; // si el móvil no puede con el detalle, se quedan los sencillos
   const lote = (max, forma) => {
     const f = forma(pieza()), g = new T.BufferGeometry(), I = {}; g.setAttribute('position', new T.BufferAttribute(new Float32Array(f.P), 3)); g.setAttribute('normal', new T.BufferAttribute(new Float32Array(f.N), 3)); g.setAttribute('parte', new T.BufferAttribute(new Float32Array(f.K), 1));
